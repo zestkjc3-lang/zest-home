@@ -1,6 +1,14 @@
 {
   "items": [
     {
+      "category": "성적 발표",
+      "title": "상일고1 2학기 기말고사, 94.7점 · 10점 상승!",
+      "image": "/images/sangil-final-analysis.png",
+      "alt": "상일고1 2학기 기말고사 영어 시험 분석 — 1등급 컷 88±2점 예측, 김상학T",
+      "link": "post.html?id=sangil-final",
+      "pos": "top"
+    },
+    {
       "category": "학습정보",
       "title": "중흥고 영어에 진심! 수미T의 7가지 원칙",
       "image": "/images/blog6-jungheung.jpg",
@@ -13,14 +21,6 @@
       "image": "/images/jungwon-midterm-result.jpg",
       "alt": "2026학년도 2학기 중간고사 중원고 1학년 영어 — 99점 4명, 90점 이상 9명, 21점 상승, 제스트에듀 지유T",
       "link": "post.html?id=jungwon-midterm"
-    },
-    {
-      "category": "성적 발표",
-      "title": "상일고1 2학기 중간고사, 2→1등급 상승!",
-      "image": "/images/sangil-midterm-card.jpg",
-      "alt": "상일고1 2학기 중간고사 영어 시험 분석 — 1등급 컷 85±2점 예측, 김상학T",
-      "link": "post.html?id=sangil-midterm",
-      "pos": "top"
     },
     {
       "category": "성적 발표",
