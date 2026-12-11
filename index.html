@@ -66,6 +66,13 @@
   .hero{position:relative;overflow:hidden;background:#ffffff}
   .hero::before{content:"";position:absolute;top:-200px;left:50%;transform:translateX(-50%);width:820px;height:620px;background:radial-gradient(closest-side,rgba(185,154,87,.14),rgba(185,154,87,0));z-index:0}
   .hero-emblem{position:absolute;right:-60px;bottom:-90px;width:520px;opacity:.045;z-index:0;pointer-events:none}
+  /* 김상학 선생님 사진(좌우 반전·흰 배경 제거·아래쪽 흐림)을 배너 오른쪽 뒤 배경으로. 잘린 어깨는 화면 오른쪽 끝에 붙인다.
+     사진 856×913px, 머리 왼쪽 끝~사진 오른쪽 끝 501px. 배너 오른쪽 끝(화살표 포함) = 가운데 + 424.5px.
+     머리 왼쪽 끝이 화살표에서 20px 떨어지는 폭 = 856/501 × (50% − 444.5px) = 85.43% − 759.5px, 최대 640px(머리 위끝 ≈ 부제 아래).
+     1360px보다 좁으면 사진이 작아지고 오른쪽 아래 고정 버튼(전화·문자상담)이 얼굴을 가려 넣지 않는다(미디어 쿼리 안이라 사진도 받지 않음). */
+  @media(min-width:1360px){
+    .hero::after{content:"";position:absolute;right:0;bottom:0;z-index:1;width:min(640px,calc(85.43% - 759.5px));aspect-ratio:856/913;background:url(images/hero-kimsanghak.webp) no-repeat right bottom/100% auto;pointer-events:none}
+  }
   /* 콴다일로식: 텍스트는 좁게, 메인 배너는 콘텐츠폭(~maxw)으로 크게 */
   .hero-inner{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:36px 26px 28px;text-align:center}
   .hero-copy{max-width:720px;margin:0 auto}
