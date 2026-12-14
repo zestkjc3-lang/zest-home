@@ -305,8 +305,25 @@
   @media(max-width:520px){
     .fmodal-box{padding:28px 20px 22px}
     .ffield-row{gap:8px}
-    .ffield-row .ffield input,.ffield-row .ffield select{padding:12px 10px;font-size:14px}
+    .ffield-row .ffield input,.ffield-row .ffield select,.ffield-row .sc-pick{padding:12px 10px;font-size:14px}
   }
+  /* 학교 — 입력칸 모양 단추. 누르면 학교 선택 창(고르기 · 직접 입력) */
+  .sc-pick{width:100%;display:flex;align-items:center;gap:4px;padding:13px 14px;border:1px solid var(--line-2);border-radius:14px;font:inherit;font-size:15px;color:var(--ink);background:var(--cream);cursor:pointer;text-align:left;transition:.15s}
+  .sc-pick .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sc-pick svg{flex:none;width:16px;height:16px;color:var(--muted)}
+  .sc-pick.is-empty .v{color:var(--muted)}
+  .sc-pick:hover{border-color:var(--gold-soft)}
+  .sc-pick:focus-visible{outline:none;border-color:var(--gold-soft);background:#fff;box-shadow:0 0 0 3px rgba(156,124,60,.12)}
+  .sc-pick.is-invalid{border-color:#c9776c;box-shadow:0 0 0 3px rgba(201,119,108,.14)}
+  .sc-err{margin:-6px 0 12px}
+  /* 이번 내신 시험 — 점수 · 등급(중학교 A~D, 고등학교 1~5등급) 한 줄 */
+  .ffield-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .score-in{position:relative}
+  .score-in input{padding-right:34px}
+  .score-in .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:700;color:var(--muted);pointer-events:none}
+  .score-in input::-webkit-outer-spin-button,.score-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .score-in input[type=number]{-moz-appearance:textfield;appearance:textfield}
+  .ffield select:disabled{color:var(--muted-2);cursor:default}
   /* 레벨테스트 시간 — 가능 시간 안내 + 날짜·시간 고르기 단추(한 상자) */
   .lt-box{border:1px solid var(--line-2);border-radius:14px;background:var(--cream);overflow:hidden;transition:.15s}
   .lt-hours{padding:12px 14px 11px}
@@ -331,9 +348,10 @@
   .ltcal{position:fixed;inset:0;z-index:94;background:rgba(24,21,15,.38);display:none;align-items:center;justify-content:center;padding:16px}
   .ltcal.open{display:flex}
   .ltcal-box{width:min(100%,360px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--paper);border-radius:22px;box-shadow:0 30px 80px -24px rgba(0,0,0,.55);animation:pop .2s ease}
-  .ltcal-title{position:relative;padding:14px 44px;font-size:15px;font-weight:800;color:var(--ink);text-align:center;border-bottom:1px solid var(--line)}
-  .ltcal-x{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
-  .ltcal-x:hover{color:var(--ink)}
+  /* 머리 띠 = 「예약 신청」 단추와 같은 금색(--gold) */
+  .ltcal-title{position:relative;padding:14px 44px;font-size:15px;font-weight:800;color:#fff;text-align:center;background:var(--gold)}
+  .ltcal-x{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:26px;line-height:1;color:rgba(255,255,255,.78);cursor:pointer;padding:4px 8px}
+  .ltcal-x:hover{color:#fff}
   .ltcal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
   .ltcal-ym{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
   .ltcal-arrows{display:flex;gap:6px}
@@ -353,6 +371,8 @@
   .ltcal-cell.is-selected,.ltcal-cell.is-selected:hover{background:var(--gold);color:#fff}
   .ltcal-cell.is-selected::after{background:#fff}
   .ltcal-cell:focus-visible,.ltcal-slot:focus-visible{outline:2px solid var(--gold-soft);outline-offset:1px}
+  /* 고른 날·시간은 누른 뒤 초점이 가도 겹테두리를 두르지 않는다 — 「예약 신청」 단추처럼 금색 한 덩이로만 보이게 */
+  .ltcal-cell.is-selected:focus-visible,.ltcal-slot.on:focus-visible{outline:none}
   .ltcal-preview{margin:0;padding:0 16px 12px;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.45}
   .ltcal-preview.is-warn{color:#8a3b32;font-weight:600}
   .ltcal-times{padding:12px 16px 2px;border-top:1px solid var(--line)}
@@ -366,6 +386,21 @@
   .ltcal-foot{display:flex;gap:8px;padding:14px 16px 16px}
   .ltcal-foot .btn{flex:1;justify-content:center;padding:12px 16px;font-size:15px}
   .ltcal-foot .btn:disabled,.ltcal-foot .btn:disabled:hover{opacity:.4;cursor:default;transform:none;box-shadow:none;background:var(--gold)}
+
+  /* 학교 선택 창 — 달력 창 틀(.ltcal) 그대로. 무리(중학교 · 고등학교)마다 3칸, 가나다순을 세로로(zmng 학교 입력 카드와 같다) */
+  .scpick-sub{margin:0;padding:14px 16px 4px;font-size:13px;color:var(--muted);line-height:1.45}
+  .scpick-list{padding:6px 16px 2px}
+  .scpick-group{margin-bottom:12px}
+  .scpick-group-k{display:block;font-size:12.5px;font-weight:800;color:var(--gold-deep);margin-bottom:7px}
+  .scpick-choices{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(var(--rows,1),auto);grid-auto-flow:column;gap:6px}
+  .scpick-choice{padding:10px 4px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.12s}
+  .scpick-choice:hover{border-color:var(--gold-soft);background:var(--cream)}
+  .scpick-choice.on,.scpick-choice.on:hover{background:var(--gold);border-color:var(--gold);color:#fff}
+  .scpick-choice:focus-visible{outline:2px solid var(--gold-soft);outline-offset:1px}
+  .scpick-choice.on:focus-visible{outline:none}
+  .scpick-custom{padding:12px 16px 0;border-top:1px solid var(--line)}
+  .scpick-custom input{width:100%;padding:12px 14px;border:1px solid var(--line-2);border-radius:12px;font:inherit;font-size:15px;color:var(--ink);background:var(--cream);outline:none;transition:.15s}
+  .scpick-custom input:focus{border-color:var(--gold-soft);background:#fff;box-shadow:0 0 0 3px rgba(156,124,60,.12)}
 
   /* CTA */
   .cta{padding:100px 0}
@@ -730,8 +765,12 @@
       <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true" />
       <div class="ffield-row">
         <div class="ffield">
-          <label for="lfSchool">학교<em>*</em></label>
-          <input id="lfSchool" name="학교" type="text" placeholder="예: 상동중" required />
+          <label for="lfSchoolBtn">학교<em>*</em></label>
+          <input type="hidden" id="lfSchool" name="학교" />
+          <button type="button" class="sc-pick" id="lfSchoolBtn" aria-haspopup="dialog" aria-controls="scPick" aria-describedby="lfSchoolErr">
+            <span class="v" id="lfSchoolText">학교 선택</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
         </div>
         <div class="ffield">
           <label for="lfGrade">학년<em>*</em></label>
@@ -747,6 +786,7 @@
           <input id="lfName" name="이름" type="text" placeholder="학생 이름" required />
         </div>
       </div>
+      <p class="lt-err sc-err" id="lfSchoolErr" role="alert"></p>
       <div class="ffield">
         <label for="lfStudentPhone">학생 휴대폰<em>*</em></label>
         <input id="lfStudentPhone" name="학생휴대폰" type="tel" inputmode="tel" placeholder="010-0000-0000" required />
@@ -773,14 +813,26 @@
         </div>
         <p class="lt-err" id="lfSlotErr" role="alert"></p>
       </div>
+      <div class="ffield" id="lfScoreField">
+        <label for="lfScore">이번 내신 시험 점수 · 등급</label>
+        <div class="ffield-pair">
+          <div class="score-in">
+            <input id="lfScore" name="내신점수" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="점수" />
+            <span class="unit" aria-hidden="true">점</span>
+          </div>
+          <select id="lfLevel" name="내신등급" aria-label="내신 등급" disabled>
+            <option value="">학년 먼저 선택</option>
+          </select>
+        </div>
+      </div>
       <div class="ffield">
         <label for="lfMemo">요청 · 문의 사항</label>
         <textarea id="lfMemo" name="요청문의사항" placeholder="궁금한 점 등을 자유롭게 남겨 주세요. (선택)"></textarea>
       </div>
       <p class="fmodal-note">입력하신 정보는 레벨테스트 상담 목적으로만 사용되며, <b>zestedu@naver.com</b>으로 전달됩니다.</p>
       <div class="fmodal-actions">
-        <button type="button" class="btn btn-ghost" id="levelModalCancel">취소</button>
         <button type="submit" class="btn btn-gold" id="levelSubmit">예약 신청</button>
+        <button type="button" class="btn btn-ghost" id="levelModalCancel">취소</button>
       </div>
       <div class="fmodal-msg" id="levelMsg" role="status"></div>
     </form>
@@ -802,12 +854,29 @@
     <div class="ltcal-grid" id="ltCalGrid"></div>
     <p class="ltcal-preview" id="ltCalPreview" aria-live="polite"></p>
     <div class="ltcal-times">
-      <span class="ltcal-k">시간</span>
+      <span class="ltcal-k">예약 시간</span>
       <div class="ltcal-slots" id="ltCalSlots"></div>
     </div>
     <div class="ltcal-foot">
       <button type="button" class="btn btn-ghost" id="ltCalCancel">취소</button>
       <button type="button" class="btn btn-gold" id="ltCalOk" disabled>확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHOOL PICKER — zmng 학교 입력 카드(SchoolPickModal) 응용: 중학교 위 · 고등학교 아래 단추에서 고르거나 직접 입력. 신청창 위에 겹쳐 뜬다 -->
+<div class="ltcal scpick" id="scPick" aria-hidden="true">
+  <div class="ltcal-box" role="dialog" aria-modal="true" aria-labelledby="scPickTitle">
+    <div class="ltcal-title"><span id="scPickTitle">학교 선택</span><button type="button" class="ltcal-x" id="scPickX" aria-label="닫기">×</button></div>
+    <p class="scpick-sub">목록에서 고르거나, 없으면 아래에 직접 입력해 주세요.</p>
+    <div class="scpick-list" id="scPickList"></div>
+    <div class="scpick-custom">
+      <label class="ltcal-k" for="scPickInput">학교 직접 입력</label>
+      <input id="scPickInput" type="text" maxlength="20" placeholder="학교 이름 (예: 상동중)" autocomplete="off" enterkeyhint="done" />
+    </div>
+    <div class="ltcal-foot">
+      <button type="button" class="btn btn-gold" id="scPickOk" disabled>입력</button>
+      <button type="button" class="btn btn-ghost" id="scPickCancel">취소</button>
     </div>
   </div>
 </div>
@@ -1173,6 +1242,145 @@
     };
   })();
 
+  // 학교 고르기 — zmng 학교 입력 카드(SchoolPickModal) 응용: 중학교 위 · 고등학교 아래, 무리마다 3칸에 가나다순을 세로로.
+  // 목록에서 누르면 바로 들어가고, 없는 학교는 아래 「학교 직접 입력」 + 「입력」.
+  var scPick=(function(){
+    // 고를 학교 — zmng 코드(학생 학교 · 반 메모)에 나오는 학교. 늘리거나 뺄 때는 여기만 고친다.
+    var SCHOOLS=['부명중','부일중','부인중','상동중','상일중','석천중','중원중','중흥중',
+                 '경기예고','계남고','부명고','상동고','상일고','정명고','중원고','중흥고'];
+    var $=function(id){return document.getElementById(id);};
+    var box=$('scPick'),list=$('scPickList'),input=$('scPickInput'),okBtn=$('scPickOk'),
+        btn=$('lfSchoolBtn'),txt=$('lfSchoolText'),hid=$('lfSchool'),errEl=$('lfSchoolErr');
+    if(!box||!btn)return null;
+    var onChange=null;
+    // 학교 이름 끝 글자로 중·고를 가른다(zmng schoolLevel 과 같다) — 「석천중」「석천중학교」 = 중, 「경기예고」「중원고등학교」 = 고.
+    function levelOf(name){
+      var n=String(name||'').replace(/\s+/g,'');
+      if(/(중|중학교)$/.test(n))return 'mid';
+      if(/(고|고등학교)$/.test(n))return 'high';
+      return '';
+    }
+    function paint(){
+      txt.textContent=hid.value||'학교 선택';
+      btn.classList.toggle('is-empty',!hid.value);
+    }
+    function setErr(msg){
+      errEl.textContent=msg||'';
+      errEl.classList.toggle('on',!!msg);
+      btn.classList.toggle('is-invalid',!!msg);
+    }
+    function set(v){hid.value=v;paint();setErr('');if(onChange)onChange();}
+    function render(){
+      var cur=hid.value,sorted=SCHOOLS.slice().sort(function(a,b){return a.localeCompare(b,'ko');});
+      list.innerHTML='';
+      [['mid','중학교'],['high','고등학교']].forEach(function(g){
+        var names=sorted.filter(function(n){return levelOf(n)===g[0];});
+        if(!names.length)return;
+        var wrap=document.createElement('div'),k=document.createElement('span'),ch=document.createElement('div');
+        wrap.className='scpick-group';wrap.setAttribute('role','group');wrap.setAttribute('aria-label',g[1]);
+        k.className='scpick-group-k';k.textContent=g[1];
+        ch.className='scpick-choices';ch.style.setProperty('--rows',String(Math.ceil(names.length/3)));
+        names.forEach(function(n){
+          var b=document.createElement('button');
+          b.type='button';
+          b.className='scpick-choice'+(n===cur?' on':'');
+          b.textContent=n;
+          b.setAttribute('data-v',n);
+          b.setAttribute('aria-pressed',n===cur?'true':'false');
+          ch.appendChild(b);
+        });
+        wrap.appendChild(k);wrap.appendChild(ch);list.appendChild(wrap);
+      });
+    }
+    function isOpen(){return box.classList.contains('open');}
+    function open(){
+      render();
+      // 직접 입력했던 학교(목록에 없음)면 입력칸에 그대로 넣어 둔다.
+      input.value=hid.value&&SCHOOLS.indexOf(hid.value)<0?hid.value:'';
+      okBtn.disabled=!input.value.trim();
+      box.classList.add('open');box.setAttribute('aria-hidden','false');
+      setTimeout(function(){(list.querySelector('.scpick-choice.on')||list.querySelector('.scpick-choice')||input).focus();},30);
+    }
+    function close(noFocus){
+      if(!isOpen())return;
+      box.classList.remove('open');box.setAttribute('aria-hidden','true');
+      if(!noFocus)btn.focus();
+    }
+    function applyCustom(){
+      var v=input.value.trim().replace(/\s+/g,' ');
+      if(!v)return;
+      set(v);close();
+    }
+    btn.addEventListener('click',open);
+    $('scPickX').addEventListener('click',function(){close();});
+    $('scPickCancel').addEventListener('click',function(){close();});
+    box.addEventListener('click',function(e){if(e.target===box)close();});
+    list.addEventListener('click',function(e){
+      var b=e.target.closest('.scpick-choice');
+      if(!b)return;
+      set(b.getAttribute('data-v'));close();
+    });
+    input.addEventListener('input',function(){okBtn.disabled=!input.value.trim();});
+    // 한글 입력 중(조합 중) Enter 는 글자를 끝내는 데 쓰이므로 넘긴다.
+    input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();applyCustom();}});
+    okBtn.addEventListener('click',applyCustom);
+    paint();
+    return {
+      isOpen:isOpen,
+      close:close,
+      level:function(){return levelOf(hid.value);},
+      onChange:function(f){onChange=f;},
+      // 신청 직전 검사 — 비었으면 칸 아래 빨간 글을 띄우고 false.
+      check:function(){
+        if(hid.value.trim())return true;
+        setErr('학교를 선택하거나 입력해 주세요.');btn.focus();return false;
+      },
+      clear:function(){hid.value='';paint();setErr('');}
+    };
+  })();
+
+  // 이번 내신 시험 점수 · 등급 — 등급 칸은 학년으로 바뀐다: 중1~3 = A~D, 고1~3 = 1~5등급.
+  // 학년을 아직 안 골랐으면 학교 이름(…중 / …고)으로 정하고, 둘 다 모르면 등급 칸은 잠가 둔다. N수는 이번 내신이 없어 칸을 감춘다.
+  var ltScore=(function(){
+    var $=function(id){return document.getElementById(id);};
+    var grade=$('lfGrade'),lv=$('lfLevel'),score=$('lfScore'),field=$('lfScoreField');
+    if(!grade||!lv||!score||!field)return null;
+    var OPTS={mid:['A','B','C','D'],high:['1등급','2등급','3등급','4등급','5등급']};
+    var cur=null;
+    function kind(){
+      var g=grade.value;
+      if(/^중/.test(g))return 'mid';
+      if(/^고/.test(g))return 'high';
+      if(g==='N수')return 'none';
+      return scPick?scPick.level():'';
+    }
+    function sync(){
+      var k=kind();
+      field.hidden=k==='none';
+      if(k==='none')score.value='';
+      if(k===cur)return;
+      cur=k;
+      var o=OPTS[k];
+      lv.innerHTML='';
+      var first=document.createElement('option');
+      first.value='';first.textContent=o?'등급 선택':'학년 먼저 선택';
+      lv.appendChild(first);
+      (o||[]).forEach(function(t){var x=document.createElement('option');x.textContent=t;lv.appendChild(x);});
+      lv.disabled=!o;
+    }
+    grade.addEventListener('change',sync);
+    if(scPick)scPick.onChange(sync);
+    sync();
+    return {
+      sync:sync,
+      value:function(){
+        if(field.hidden)return {score:'',level:''};
+        var s=score.value.trim();
+        return {score:s?s+'점':'',level:lv.value};
+      }
+    };
+  })();
+
   // 레벨테스트 예약 모달 → FormSubmit으로 zestedu@naver.com 전송
   (function(){
     var modal=document.getElementById('levelModal');
@@ -1186,10 +1394,11 @@
       modal.setAttribute('aria-hidden','false');
       document.body.style.overflow='hidden';
       msg.className='fmodal-msg';msg.textContent='';
-      setTimeout(function(){document.getElementById('lfSchool').focus();},50);
+      setTimeout(function(){document.getElementById('lfSchoolBtn').focus();},50);
     }
     function close(){
       if(ltSlot)ltSlot.close(true);
+      if(scPick)scPick.close(true);
       modal.classList.remove('open');
       modal.setAttribute('aria-hidden','true');
       if(!document.getElementById('tmodal').classList.contains('open'))document.body.style.overflow='';
@@ -1202,10 +1411,13 @@
     modal.addEventListener('click',function(e){if(e.target===modal)close();});
     form.addEventListener('submit',function(e){
       e.preventDefault();
+      // 학교(맨 위 칸)는 단추라 브라우저 검사에 안 걸린다 — 먼저 따로 본다.
+      if(scPick&&!scPick.check())return;
       if(!form.checkValidity()){form.reportValidity();return;}
       // 레벨테스트 시간 — 위 칸이 모두 맞은 뒤 검사(위에서 아래 순서로 안내).
       if(ltSlot&&!ltSlot.check())return;
       var slot=ltSlot?ltSlot.value():null;
+      var sc=ltScore?ltScore.value():{score:'',level:''};
       submitBtn.disabled=true;submitBtn.textContent='전송 중…';
       msg.className='fmodal-msg';msg.textContent='';
       var data={
@@ -1216,6 +1428,8 @@
         학생휴대폰:form.학생휴대폰.value.trim(),
         학부모휴대폰:form.학부모휴대폰.value.trim(),
         레벨테스트일시:slot?slot.long:'',
+        내신점수:sc.score,
+        내신등급:sc.level,
         요청문의사항:form.요청문의사항.value.trim()
       };
       fetch(ENDPOINT,{
@@ -1229,6 +1443,8 @@
         msg.textContent='예약 신청이 접수되었습니다. 학원에서 확인 후 연락드리겠습니다.';
         form.reset();
         if(ltSlot)ltSlot.clear();
+        if(scPick)scPick.clear();
+        if(ltScore)ltScore.sync();
       }).catch(function(){
         msg.className='fmodal-msg err';
         msg.textContent='전송에 실패했습니다. 전화 032-327-2287 또는 zestedu@naver.com으로 문의해 주세요.';
@@ -1241,6 +1457,7 @@
   document.addEventListener('keydown',function(e){
     if(e.key!=='Escape')return;
     if(ltSlot&&ltSlot.isOpen()){ltSlot.close();return;}   // 달력이 떠 있으면 달력만 닫는다
+    if(scPick&&scPick.isOpen()){scPick.close();return;}   // 학교 선택 창도 그 창만 닫는다
     if(document.getElementById('levelModal').classList.contains('open')&&window.closeLevelForm)window.closeLevelForm();
     else closeTeacher();
   });
