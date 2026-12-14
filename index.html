@@ -292,6 +292,7 @@
   .ffield{margin-bottom:14px}
   .ffield label{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:7px}
   .ffield label em{font-style:normal;color:var(--gold);margin-left:2px}
+  .ffield label .opt{margin-left:4px;font-size:12px;font-weight:500;color:var(--muted-2)}
   .ffield input,.ffield select,.ffield textarea{width:100%;padding:13px 14px;border:1px solid var(--line-2);border-radius:14px;font:inherit;font-size:15px;color:var(--ink);background:var(--cream);outline:none;transition:.15s}
   .ffield textarea{min-height:90px;resize:vertical;line-height:1.5}
   .ffield input:focus,.ffield select:focus,.ffield textarea:focus{border-color:var(--gold-soft);background:#fff;box-shadow:0 0 0 3px rgba(156,124,60,.12)}
@@ -813,15 +814,43 @@
         </div>
         <p class="lt-err" id="lfSlotErr" role="alert"></p>
       </div>
-      <div class="ffield" id="lfScoreField">
-        <label for="lfScore">이번 내신 시험 점수 · 등급</label>
+      <!-- 성적(모두 선택) — 학년에 따라 보이는 줄이 바뀐다: 중등 = 이번 내신 · 고1·고2 = 중학교 내신 + 고등학교 내신 + 모의고사 · 고3 = 중학교 내신 + 모의고사 · N수 = 수능 -->
+      <div class="ffield" id="lfMidRow">
+        <label for="lfMidScore"><span id="lfMidLabel">이번 내신 시험 점수 · 등급</span><span class="opt">(선택)</span></label>
         <div class="ffield-pair">
           <div class="score-in">
-            <input id="lfScore" name="내신점수" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="점수" />
+            <input id="lfMidScore" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="점수" />
             <span class="unit" aria-hidden="true">점</span>
           </div>
-          <select id="lfLevel" name="내신등급" aria-label="내신 등급" disabled>
+          <select id="lfMidLevel" aria-label="내신 등급" disabled>
             <option value="">학년 먼저 선택</option>
+          </select>
+        </div>
+      </div>
+      <div class="ffield" id="lfHighRow" hidden>
+        <label for="lfHighScore">고등학교 이번 내신 점수 · 등급<span class="opt">(선택)</span></label>
+        <div class="ffield-pair">
+          <div class="score-in">
+            <input id="lfHighScore" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="점수" />
+            <span class="unit" aria-hidden="true">점</span>
+          </div>
+          <select id="lfHighLevel" aria-label="고등학교 내신 등급">
+            <option value="">등급 선택</option>
+            <option>1등급</option><option>2등급</option><option>3등급</option><option>4등급</option><option>5등급</option>
+          </select>
+        </div>
+      </div>
+      <div class="ffield" id="lfMockRow" hidden>
+        <label for="lfMockScore"><span id="lfMockLabel">모의고사 점수 · 등급</span><span class="opt">(선택)</span></label>
+        <div class="ffield-pair">
+          <div class="score-in">
+            <input id="lfMockScore" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="점수" />
+            <span class="unit" aria-hidden="true">점</span>
+          </div>
+          <select id="lfMockLevel" aria-label="모의고사 등급">
+            <option value="">등급 선택</option>
+            <option>1등급</option><option>2등급</option><option>3등급</option><option>4등급</option><option>5등급</option>
+            <option>6등급</option><option>7등급</option><option>8등급</option><option>9등급</option>
           </select>
         </div>
       </div>
@@ -1339,44 +1368,77 @@
     };
   })();
 
-  // 이번 내신 시험 점수 · 등급 — 등급 칸은 학년으로 바뀐다: 중1~3 = A~D, 고1~3 = 1~5등급.
-  // 학년을 아직 안 골랐으면 학교 이름(…중 / …고)으로 정하고, 둘 다 모르면 등급 칸은 잠가 둔다. N수는 이번 내신이 없어 칸을 감춘다.
+  // 성적(모두 선택 — 안 쓰면 그냥 넘어간다). 학년에 따라 보이는 줄이 바뀐다:
+  //   중1~3 = 이번 내신(A~E) · 고1·고2 = 중학교 내신(A~E) + 고등학교 이번 내신(1~5등급) + 모의고사(1~9등급)
+  //   · 고3 = 중학교 내신 + 모의고사(고3 내신은 9등급제 마지막 세대라 묻지 않는다) · N수 = 수능(1~9등급).
+  // 등급 수: 중등 내신 성취평가 A~E 5단계, 고1·고2 내신 5등급, 모의고사·수능 9등급.
+  // 학년을 아직 안 골랐으면 학교 이름(…중 / …고)으로 정하고, 둘 다 모르면 첫 줄만 두고 등급 칸은 잠가 둔다. 감춘 줄은 비운다.
   var ltScore=(function(){
     var $=function(id){return document.getElementById(id);};
-    var grade=$('lfGrade'),lv=$('lfLevel'),score=$('lfScore'),field=$('lfScoreField');
-    if(!grade||!lv||!score||!field)return null;
-    var OPTS={mid:['A','B','C','D'],high:['1등급','2등급','3등급','4등급','5등급']};
+    var grade=$('lfGrade'),midRow=$('lfMidRow'),highRow=$('lfHighRow'),mockRow=$('lfMockRow'),midLabel=$('lfMidLabel'),midLv=$('lfMidLevel'),mockLabel=$('lfMockLabel');
+    if(!grade||!midRow||!highRow||!mockRow)return null;
+    var MID=['A','B','C','D','E'];
     var cur=null;
+    // 'mid' 중등 · 'high' 고1·고2(학교만 알면 여기) · 'high3' 고3 · 'none' N수 · '' 모름
     function kind(){
       var g=grade.value;
       if(/^중/.test(g))return 'mid';
+      if(g==='고3')return 'high3';
       if(/^고/.test(g))return 'high';
       if(g==='N수')return 'none';
       return scPick?scPick.level():'';
     }
+    function show(row,on){
+      row.hidden=!on;
+      if(!on)[].forEach.call(row.querySelectorAll('input,select'),function(el){el.value='';});
+    }
     function sync(){
       var k=kind();
-      field.hidden=k==='none';
-      if(k==='none')score.value='';
       if(k===cur)return;
+      // 모의고사 ↔ 수능으로 이름이 바뀌면 적어 둔 값은 다른 시험 것이라 비운다.
+      if(cur!=null&&(cur==='none')!==(k==='none'))show(mockRow,false);
       cur=k;
-      var o=OPTS[k];
-      lv.innerHTML='';
+      var hs=k==='high'||k==='high3';
+      show(midRow,k!=='none');
+      show(highRow,k==='high');
+      show(mockRow,hs||k==='none');
+      midLabel.textContent=hs?'중학교 내신 점수 · 등급':'이번 내신 시험 점수 · 등급';
+      mockLabel.textContent=k==='none'?'수능 점수 · 등급':'모의고사 점수 · 등급';
+      // 첫 줄 등급 칸 — 학년(또는 학교)을 알아야 연다. 고른 값(A~E)은 중등 ↔ 고등을 바꿔도 그대로 둔다.
+      var keep=midLv.value,known=k==='mid'||hs;
+      midLv.innerHTML='';
       var first=document.createElement('option');
-      first.value='';first.textContent=o?'등급 선택':'학년 먼저 선택';
-      lv.appendChild(first);
-      (o||[]).forEach(function(t){var x=document.createElement('option');x.textContent=t;lv.appendChild(x);});
-      lv.disabled=!o;
+      first.value='';first.textContent=known?'등급 선택':'학년 먼저 선택';
+      midLv.appendChild(first);
+      if(known)MID.forEach(function(t){var x=document.createElement('option');x.textContent=t;midLv.appendChild(x);});
+      midLv.disabled=!known;
+      midLv.value=known?keep:'';
+    }
+    // 「92점 · B」 — 점수만 / 등급만 쓴 것도 그대로, 둘 다 비면 ''.
+    function pair(s,l){
+      var a=[],v=$(s).value.trim();
+      if(v)a.push(v+'점');
+      if($(l).value)a.push($(l).value);
+      return a.join(' · ');
     }
     grade.addEventListener('change',sync);
     if(scPick)scPick.onChange(sync);
     sync();
     return {
       sync:sync,
-      value:function(){
-        if(field.hidden)return {score:'',level:''};
-        var s=score.value.trim();
-        return {score:s?s+'점':'',level:lv.value};
+      // 메일에 붙일 칸 — 이 학년에 보인 줄만(비었으면 빈 값으로).
+      fields:function(){
+        var o={};
+        if(cur==='high'||cur==='high3'){
+          o.중학교내신=pair('lfMidScore','lfMidLevel');
+          if(cur==='high')o.고등학교내신=pair('lfHighScore','lfHighLevel');
+          o.모의고사=pair('lfMockScore','lfMockLevel');
+        }else if(cur==='none'){
+          o.수능=pair('lfMockScore','lfMockLevel');
+        }else{
+          o.이번내신=pair('lfMidScore','lfMidLevel');
+        }
+        return o;
       }
     };
   })();
@@ -1417,7 +1479,7 @@
       // 레벨테스트 시간 — 위 칸이 모두 맞은 뒤 검사(위에서 아래 순서로 안내).
       if(ltSlot&&!ltSlot.check())return;
       var slot=ltSlot?ltSlot.value():null;
-      var sc=ltScore?ltScore.value():{score:'',level:''};
+      var scores=ltScore?ltScore.fields():{};
       submitBtn.disabled=true;submitBtn.textContent='전송 중…';
       msg.className='fmodal-msg';msg.textContent='';
       var data={
@@ -1427,11 +1489,10 @@
         이름:form.이름.value.trim(),
         학생휴대폰:form.학생휴대폰.value.trim(),
         학부모휴대폰:form.학부모휴대폰.value.trim(),
-        레벨테스트일시:slot?slot.long:'',
-        내신점수:sc.score,
-        내신등급:sc.level,
-        요청문의사항:form.요청문의사항.value.trim()
+        레벨테스트일시:slot?slot.long:''
       };
+      for(var sk in scores)data[sk]=scores[sk];
+      data.요청문의사항=form.요청문의사항.value.trim();
       fetch(ENDPOINT,{
         method:'POST',
         headers:{'Content-Type':'application/json','Accept':'application/json'},
