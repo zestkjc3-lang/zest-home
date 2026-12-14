@@ -1465,11 +1465,20 @@
       modal.setAttribute('aria-hidden','true');
       if(!document.getElementById('tmodal').classList.contains('open'))document.body.style.overflow='';
     }
+    // 쓰던 내용 모두 비우기 — 학교·시간은 단추 칸이라 form.reset()에 안 걸려 따로 비우고, 성적 줄은 빈 학년에 맞춰 다시 맞춘다.
+    function clearForm(){
+      form.reset();
+      if(ltSlot)ltSlot.clear();
+      if(scPick)scPick.clear();
+      if(ltScore)ltScore.sync();
+    }
+    // ×·「취소」 = 그만 쓰기 → 비우고 닫는다. 바깥(어두운 곳)을 잘못 눌렀거나 Esc 로 닫힌 것은 쓰던 내용을 그대로 둔다.
+    function cancel(){clearForm();close();}
     window.closeLevelForm=close;
     document.getElementById('openLevelForm').addEventListener('click',open);
     document.getElementById('floatLevelForm').addEventListener('click',open);
-    document.getElementById('levelModalX').addEventListener('click',close);
-    document.getElementById('levelModalCancel').addEventListener('click',close);
+    document.getElementById('levelModalX').addEventListener('click',cancel);
+    document.getElementById('levelModalCancel').addEventListener('click',cancel);
     modal.addEventListener('click',function(e){if(e.target===modal)close();});
     form.addEventListener('submit',function(e){
       e.preventDefault();
@@ -1502,10 +1511,7 @@
         if(!res.ok)throw new Error((res.j&&res.j.message)||'전송 실패');
         msg.className='fmodal-msg ok';
         msg.textContent='예약 신청이 접수되었습니다. 학원에서 확인 후 연락드리겠습니다.';
-        form.reset();
-        if(ltSlot)ltSlot.clear();
-        if(scPick)scPick.clear();
-        if(ltScore)ltScore.sync();
+        clearForm();
       }).catch(function(){
         msg.className='fmodal-msg err';
         msg.textContent='전송에 실패했습니다. 전화 032-327-2287 또는 zestedu@naver.com으로 문의해 주세요.';
