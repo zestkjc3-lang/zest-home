@@ -317,6 +317,16 @@
   .sc-pick:focus-visible{outline:none;border-color:var(--gold-soft);background:#fff;box-shadow:0 0 0 3px rgba(156,124,60,.12)}
   .sc-pick.is-invalid{border-color:#c9776c;box-shadow:0 0 0 3px rgba(201,119,108,.14)}
   .sc-err{margin:-6px 0 12px}
+  /* 수업 가능한 요일 — 월~일 7칸 토글(여러 개). 체크박스라 form.reset() 으로 같이 비워진다 */
+  .day-chips{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .day-chip{position:relative;margin:0}
+  .day-chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .day-chip span{display:flex;align-items:center;justify-content:center;height:44px;border:1px solid var(--line-2);border-radius:12px;background:var(--cream);font-size:15px;font-weight:700;color:var(--text);cursor:pointer;user-select:none;transition:.15s}
+  .day-chip span:hover{border-color:var(--gold-soft)}
+  .day-chip input:checked+span{background:var(--gold);border-color:var(--gold);color:#fff}
+  .day-chip input:focus-visible+span{box-shadow:0 0 0 3px rgba(156,124,60,.22)}
+  .day-chip.we span{color:var(--gold-deep)}
+  .day-chip.we input:checked+span{color:#fff}
   /* 이번 내신 시험 — 점수 · 등급(중학교 A~D, 고등학교 1~5등급) 한 줄 */
   .ffield-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .score-in{position:relative}
@@ -813,6 +823,18 @@
           </button>
         </div>
         <p class="lt-err" id="lfSlotErr" role="alert"></p>
+      </div>
+      <div class="ffield">
+        <label id="lfDaysLabel">수업 가능한 요일<span class="opt">(선택 · 여러 개)</span></label>
+        <div class="day-chips" role="group" aria-labelledby="lfDaysLabel">
+          <label class="day-chip"><input type="checkbox" name="수업가능요일" value="월" /><span>월</span></label>
+          <label class="day-chip"><input type="checkbox" name="수업가능요일" value="화" /><span>화</span></label>
+          <label class="day-chip"><input type="checkbox" name="수업가능요일" value="수" /><span>수</span></label>
+          <label class="day-chip"><input type="checkbox" name="수업가능요일" value="목" /><span>목</span></label>
+          <label class="day-chip"><input type="checkbox" name="수업가능요일" value="금" /><span>금</span></label>
+          <label class="day-chip we"><input type="checkbox" name="수업가능요일" value="토" /><span>토</span></label>
+          <label class="day-chip we"><input type="checkbox" name="수업가능요일" value="일" /><span>일</span></label>
+        </div>
       </div>
       <!-- 성적(모두 선택) — 학년에 따라 보이는 줄이 바뀐다: 중등 = 이번 내신 · 고1·고2 = 중학교 내신 + 고등학교 내신 + 모의고사 · 고3 = 중학교 내신 + 모의고사 · N수 = 수능 -->
       <div class="ffield" id="lfMidRow">
@@ -1491,6 +1513,8 @@
         학부모휴대폰:form.학부모휴대폰.value.trim(),
         레벨테스트일시:slot?slot.long:''
       };
+      // 수업 가능한 요일 — 「월 · 수 · 금」(월→일 순서), 안 고르면 ''.
+      data.수업가능요일=[].map.call(form.querySelectorAll('input[name="수업가능요일"]:checked'),function(x){return x.value;}).join(' · ');
       for(var sk in scores)data[sk]=scores[sk];
       data.요청문의사항=form.요청문의사항.value.trim();
       fetch(ENDPOINT,{
