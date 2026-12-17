@@ -34,13 +34,18 @@
   - 메인 배너 → `data/banners.json`
   - 공지 · 블로그 카드 → `data/posts.json`
   - 강사진(카드 + 프로필 창) → `data/teachers.json`
-- **저장:** 「저장하기」를 누르면 브라우저가 GitHub API로 바뀐 JSON과 새 사진(`images/edit-날짜-시간-번호.확장자`)을 **커밋 하나**로 `main`에 올린다 → GitHub Pages가 1~2분 뒤 반영.
+- **로그인:** **매니징 마스터 아이디 · 비밀번호 그대로**(2026-12-17~). 편집 화면은 매니징 서버(zmng-api `/api/homepage/*`)에만 말하고, GitHub 열쇠는 서버 하나만 갖는다 — 직원 브라우저에는 30일짜리 홈페이지 편집 출입증만 남는다(「로그인 유지」 끄면 그것도 안 남김).
+  - 들어올 수 있는 사람: 제스트에듀 **직원 계정**(학생 X, 다른 학원 X). **처음 비밀번호 1909 그대로면 거절** — 매니징에서 바꾼 뒤 로그인.
+  - 매니징에서 비밀번호를 바꾸거나 퇴사로 계정이 꺼지면 여기서도 바로 끊긴다. 15분에 10번 틀리면 15분 막힌다.
+  - 서버 쪽 기록: zmng-api `docs/claude/auth-accounts.md` 「홈페이지 편집 로그인」.
+- **저장:** 「저장하기」를 누르면 매니징 서버가 GitHub API로 바뀐 JSON과 새 사진(`images/edit-날짜-시간-번호.확장자`)을 **커밋 하나**로 `main`에 올린다 → GitHub Pages가 1~2분 뒤 반영. 커밋 글 끝에 `편집: 매니징 계정 #번호`(저장소가 공개라 이름·휴대폰은 안 적는다).
+  - 서버가 받는 파일은 `data/` 의 JSON 넷과 `images/edit-…` 사진뿐 — 편집 화면으로 `index.html` 같은 코드는 못 바꾼다.
 - 다른 곳에서 같은 파일을 먼저 고쳤으면 덮어쓰지 않고 「새로고침 후 다시」 안내를 띄운다.
 - ⚠️ 배너·공지 카드·강사진은 이제 `index.html`이 아니라 `data/*.json`(또는 관리자 화면)에서 고친다.
 
 ### 사용법 (직원용)
 
-1. https://zestedu.co.kr/admin 접속 → 처음 한 번만 **토큰** 붙여넣고 로그인 (「로그인 유지」 체크하면 다음부터 자동)
+1. https://zestedu.co.kr/admin 접속 → **매니징 마스터 아이디 · 비밀번호**로 로그인 (「로그인 유지」 체크하면 30일 동안 자동)
 2. 왼쪽 홈페이지 화면에서 **고칠 곳을 누른다** (또는 오른쪽 목록의 「✏️ 수정」)
 3. 오른쪽에서 사진·글을 고친다 → 왼쪽 화면에 바로 보인다
    - **사진 바꾸기 / 사진 다운로드** 버튼이 사진 아래에 있다. 큰 사진은 자동으로 가로 2000px까지 줄인다.
@@ -87,20 +92,23 @@
   - 글자 위치·크기·색은 원본 화면을 캡처해 겹쳐 놓고(빨강/청록 겹쳐 보기) 픽셀 단위로 재서 맞춤. ①② 는 1~4px 이내로 일치.
 - ③ 축하 배너는 원본이 움직이는 영상이지만 자동 생성은 정지 이미지(PNG)만.
 
-### 로그인 토큰 발급 (사람마다 1회)
+### 서버 GitHub 열쇠 (한 번만 — 원장/관리자)
+
+직원은 토큰이 필요 없다. 매니징 서버(Railway `zmng-api`)에 GitHub 열쇠 하나만 넣는다.
 
 1. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token
 2. Expiration: 무기한(No expiration) 또는 최대한 길게 / Repository access: **Only select repositories → `zest-home`**
 3. Permissions → Repository permissions → **Contents: Read and write** (나머지는 건드리지 않음)
-4. 발급된 토큰을 `/admin` 로그인 칸에 붙여넣기
-- 토큰은 비밀번호와 같다. 메신저·메일로 공유하지 않고, 공용 PC에서는 「로그인 유지」를 끄고 쓴 뒤 로그아웃.
-- 직원 계정은 저장소 Settings → Collaborators로 초대 + GitHub 2단계 인증 필수.
-- 유출 의심 시: 해당 토큰 Revoke → 잘못된 커밋은 `git revert`.
+4. Railway → `zmng-api` 서비스 → Variables → **`HOMEPAGE_GITHUB_TOKEN`** 에 붙여넣기 → 재배포
+- 없으면 로그인 뒤 「홈페이지 저장 설정이 아직 안 되어 있습니다(서버 GitHub 열쇠 없음)」. 만료되면 모든 직원 저장이 「서버의 GitHub 열쇠가 만료됐거나 권한이 없습니다」 — 새로 만들어 같은 변수에.
+- **배포 순서:** zmng-api(변수 포함) 먼저 → 그다음 이 저장소 `main`. 편집 화면만 먼저 나가면 로그인이 안 된다.
+- 예전에 직원들이 만든 개인 토큰은 더 안 쓴다 — GitHub에서 Revoke. 편집 화면은 이 브라우저에 남은 예전 토큰을 처음 열 때 지운다.
+- 유출 의심 시: 서버 열쇠 Revoke → 새로 만들어 변수 교체 → 잘못된 커밋은 `git revert`(커밋 글의 `매니징 계정 #번호`로 누가 했는지 찾는다).
 
 ### 로컬에서 미리 보기
 
 `python3 -m http.server 5500` → http://127.0.0.1:5500/admin
-로컬에서도 로그인·저장하면 **실제 GitHub `main`에 올라간다** (로컬 파일이 아니라 GitHub에서 읽고 쓴다). 저장 후 로컬 파일은 `git pull`로 맞춘다.
+로컬에서도 로그인·저장하면 **실제 매니징 서버 → GitHub `main`에 올라간다** (로컬 파일이 아니라 GitHub에서 읽고 쓴다). 매니징 서버는 `localhost`·`127.0.0.1` 주소의 편집 화면도 받아 준다. 저장 후 로컬 파일은 `git pull`로 맞춘다.
 
 ---
 
@@ -108,7 +116,8 @@
 
 ### 0. 관리자 페이지 첫 확인
 
-- [ ] 푸시 후 토큰 발급 → `/admin` 로그인 → 공지 카드 제목 하나 고쳐 저장 → 라이브 반영 확인 → 원복
+- [ ] Railway `HOMEPAGE_GITHUB_TOKEN` 넣기 → zmng-api 배포(`/api/health` version 확인) → 이 저장소 `main` 배포 → `/admin` 에 매니징 계정으로 로그인 → 공지 카드 제목 하나 고쳐 저장 → 라이브 반영 확인 → 원복
+- [ ] 예전 직원 개인 GitHub 토큰 Revoke
 
 ### 1. FormSubmit 최초 활성화 (필수)
 
