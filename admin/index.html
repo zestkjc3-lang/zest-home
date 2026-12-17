@@ -17,14 +17,52 @@
   .hidden{display:none!important}
 
   /* 로그인 */
-  .login{min-height:100%;display:grid;place-items:center;padding:24px 16px}
-  .login-box{width:100%;max-width:440px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:32px 28px;box-shadow:0 20px 50px -30px rgba(0,0,0,.3)}
-  .login-box h1{margin:0 0 6px;font-size:22px}
-  .login-box p{margin:0 0 20px;color:var(--muted);line-height:1.6}
-  .login-box label{display:block;font-weight:700;margin-bottom:8px}
-  .login-box input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
-  .login-box .remember{display:flex;gap:8px;align-items:center;font-weight:500;margin:12px 0 18px;color:var(--muted)}
-  .login-box .remember input{width:auto}
+  .login{min-height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);letter-spacing:-0.02em;-webkit-font-smoothing:antialiased}
+  .login.solo{grid-template-columns:minmax(0,1fr);place-items:center;padding:24px 16px}
+  .login-brand{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:48px 56px;color:#f3ede1;
+    background:radial-gradient(900px 520px at 110% -10%,rgba(185,154,87,.30),transparent 60%),radial-gradient(700px 480px at -20% 110%,rgba(196,181,157,.16),transparent 60%),#1c1a15}
+  .login-brand .lb-logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px;letter-spacing:.22em;color:#fff}
+  .login-brand .lb-logo img{height:40px;width:auto;display:block}
+  .login-brand .lb-eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--gold);margin:0 0 16px}
+  .login-brand h2{margin:0 0 16px;font-size:clamp(28px,2.6vw,40px);line-height:1.3;font-weight:800;color:#fff;word-break:keep-all}
+  .login-brand .lb-lead{margin:0 0 32px;font-size:16px;line-height:1.7;color:#c9c1ae;max-width:30em;word-break:keep-all}
+  .login-brand ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .login-brand li{display:flex;gap:14px;align-items:center;font-size:15px;color:#e9e2d2}
+  .login-brand li b{display:block;color:#fff;font-size:15.5px}
+  .login-brand li small{color:#a79f8c;font-size:13.5px}
+  .login-brand li i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);color:var(--gold)}
+  .login-brand li svg{width:20px;height:20px}
+  .login-brand .lb-foot{font-size:13px;color:#8b8574}
+  .login-main{display:grid;place-items:center;padding:40px 24px;background:var(--paper)}
+  .login-box{width:100%;max-width:380px}
+  .login.solo .login-box{max-width:440px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:32px 28px;box-shadow:0 20px 50px -30px rgba(0,0,0,.3)}
+  .login-box h1{margin:0 0 8px;font-size:26px;font-weight:800}
+  .login-box p{margin:0 0 28px;color:var(--muted);line-height:1.6;word-break:keep-all}
+  .login-box label{display:block;font-weight:600;font-size:13.5px;color:#514c41;margin-bottom:7px}
+  .login-box input:not([type=checkbox]){width:100%;height:50px;padding:0 15px;border:1px solid #ddd5c3;border-radius:12px;background:#fff;font-size:16px;transition:border-color .15s,box-shadow .15s}
+  .login-box input:not([type=checkbox])::placeholder{color:#b7af9c}
+  .login-box input:not([type=checkbox]):hover{border-color:#c4b59d}
+  .login-box input:not([type=checkbox]):focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 4px rgba(185,154,87,.22)}
+  .login-box .remember{display:flex;gap:9px;align-items:center;font-weight:500;font-size:14.5px;margin:14px 0 22px;color:var(--muted);cursor:pointer}
+  .login-box .remember input{width:17px;height:17px;margin:0;accent-color:var(--ink)}
+  .login-box .btn-block{height:52px;padding:0 16px;border-radius:12px;font-size:16px}
+  .login-box .btn-primary{background:var(--ink);border-color:var(--ink)}
+  .login-box .btn-primary:hover{background:#3a352a;border-color:#3a352a}
+  .login-box .btn-primary:disabled{background:#b7af9c;border-color:#b7af9c}
+  .login-box .msg:empty{display:none}
+  .login-box .msg.err{background:#fdf0ea;border-radius:10px;padding:10px 12px}
+  .login-box details.admin-token{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+  .login-box details.admin-token summary{font-size:13px;font-weight:500;color:#8b8574}
+  .login-box details.admin-token summary:hover{color:var(--ink)}
+  @media (max-width:900px){
+    .login{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+    .login-brand{padding:24px 24px 26px;gap:20px}
+    .login-brand ul,.login-brand .lb-foot,.login-brand .lb-lead{display:none}
+    .login-brand .lb-eyebrow{margin-bottom:8px;font-size:12px}
+    .login-brand h2{margin:0;font-size:22px}
+    .login-brand .lb-logo img{height:32px}
+    .login-main{place-items:start center;padding:28px 20px 40px}
+  }
   .btn{border:1px solid var(--line);background:var(--paper);padding:10px 16px;border-radius:10px;font-weight:700}
   .btn:hover{border-color:#cbbf9f}
   .btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -178,14 +216,29 @@
 
 <!-- 1. 로그인 — 매니징마스터 아이디·비밀번호(직원) · 구글 가입(승인 후 편집) · GitHub 토큰(관리자용) -->
 <section class="login" id="loginView">
+  <aside class="login-brand">
+    <div class="lb-logo"><img src="/images/logo-mark.png" alt="" />ZESTEDU</div>
+    <div>
+      <p class="lb-eyebrow">STAFF · 홈페이지 편집</p>
+      <h2>보이는 그대로,<br>바로 고치는 우리 홈페이지</h2>
+      <p class="lb-lead">홈페이지 화면을 보면서 사진과 글을 바꾸고, 「저장하기」만 누르면 1~2분 뒤 실제 홈페이지에 반영돼요.</p>
+      <ul>
+        <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 15 4.5-4.5 4 4 3-3L21 16"/><circle cx="15.5" cy="9.5" r="1.3"/></svg></i><span><b>메인 배너</b><small>첫 화면 사진과 문구</small></span></li>
+        <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l7 4V6l-7 4H4Z"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5"/></svg></i><span><b>공지 카드</b><small>설명회 · 개강 · 소식 글</small></span></li>
+        <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.800 6 5"/><path d="M16 5.600a3.200 3.200 0 0 1 0 5.800M18.500 14.600c1.400.800 2.200 2.300 2.500 4.400"/></svg></i><span><b>강사진</b><small>프로필 사진과 소개</small></span></li>
+      </ul>
+    </div>
+    <div class="lb-foot">제스트에듀 직원 전용 화면입니다.</div>
+  </aside>
+  <div class="login-main">
   <div class="login-box">
-    <h1>홈페이지 편집</h1>
-    <p>메인 배너 · 공지 카드 · 강사진을 홈페이지 화면을 보면서 바로 고칠 수 있어요.<br><b>매니징마스터 아이디·비밀번호</b>로 로그인하세요.</p>
+    <h1>로그인</h1>
+    <p><b>매니징마스터 아이디·비밀번호</b>로 로그인하세요.</p>
     <form id="zmngForm">
       <label for="zIdInput">아이디</label>
-      <input id="zIdInput" name="username" autocomplete="username" inputmode="text" required />
+      <input id="zIdInput" name="username" autocomplete="username" inputmode="text" placeholder="매니징마스터 아이디" required />
       <label for="zPwInput" class="field-gap">비밀번호</label>
-      <input id="zPwInput" name="password" type="password" autocomplete="current-password" required />
+      <input id="zPwInput" name="password" type="password" autocomplete="current-password" placeholder="비밀번호" required />
       <label class="remember"><input type="checkbox" id="rememberInput" checked /> 이 컴퓨터에서 로그인 유지</label>
       <button class="btn btn-primary btn-block" type="submit" id="zLoginBtn">로그인</button>
       <div class="msg" id="zLoginMsg"></div>
@@ -212,12 +265,13 @@
         <li>만들어진 토큰을 복사해 위 칸에 붙여넣기</li>
       </ol>
     </details>
-    <p class="small" style="margin-top:18px">공용 컴퓨터에서는 「로그인 유지」를 끄고 쓰세요.</p>
+    <p class="small" style="margin-top:14px">공용 컴퓨터에서는 「로그인 유지」를 끄고 쓰세요.</p>
+  </div>
   </div>
 </section>
 
 <!-- 1-2. 구글 가입자 — 승인 전 -->
-<section class="login hidden" id="pendingView">
+<section class="login solo hidden" id="pendingView">
   <div class="login-box">
     <div class="pend-mark" aria-hidden="true">⏳</div>
     <h1 id="pendTitle">인증 대기 중입니다</h1>
