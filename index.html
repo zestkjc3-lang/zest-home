@@ -858,7 +858,7 @@
         <label for="lfMemo">요청 · 문의 사항</label>
         <textarea id="lfMemo" name="요청문의사항" placeholder="궁금한 점 등을 자유롭게 남겨 주세요. (선택)"></textarea>
       </div>
-      <p class="fmodal-note">입력하신 정보는 레벨테스트 상담 목적으로만 사용되며, <b>zestedu@naver.com</b>으로 전달됩니다.</p>
+      <p class="fmodal-note">입력하신 정보는 레벨테스트 상담 목적으로만 사용되며, 제스트에듀 학원 관리 시스템과 <b>zestedu@naver.com</b>으로 전달됩니다.</p>
       <div class="fmodal-actions">
         <button type="submit" class="btn btn-gold" id="levelSubmit">예약 신청</button>
         <button type="button" class="btn btn-ghost" id="levelModalCancel">취소</button>
@@ -1266,7 +1266,8 @@
         }
         return true;
       },
-      value:function(){return picked?{long:longText(picked),short:shortText(picked)}:null;},
+      // date · time = 매니징 서버가 신규상담 원서 9번 달력 칸에 바로 넣는 값(YYYY-MM-DD · HH:MM).
+      value:function(){return picked?{long:longText(picked),short:shortText(picked),date:ymd(picked.y,picked.m,picked.d),time:pad(Math.floor(picked.t/60))+':'+pad(picked.t%60)}:null;},
       clear:function(){picked=null;paintPick();setErr('');}
     };
   })();
@@ -1443,13 +1444,28 @@
     };
   })();
 
-  // 레벨테스트 예약 모달 → FormSubmit으로 zestedu@naver.com 전송
+  // 레벨테스트 예약 모달 → 매니징 마스터(신규상담 「레벨테스트신청」) + FormSubmit(zestedu@naver.com 메일) 두 곳에 함께 전송.
+  // 둘 중 하나라도 받으면 접수 완료 — 매니징 서버가 멈춰도 메일로, 메일이 막혀도 매니징으로 들어간다(2026-12-17).
   (function(){
     var modal=document.getElementById('levelModal');
     var form=document.getElementById('levelForm');
     var msg=document.getElementById('levelMsg');
     var submitBtn=document.getElementById('levelSubmit');
     var ENDPOINT='https://formsubmit.co/ajax/zestedu@naver.com';
+    var MANAGING_ENDPOINT='https://zmng-api.up.railway.app/api/public/level-test-requests/zestedu';
+    // 한 곳에 보내기 — 받았으면 true, 실패 · 시간 초과(20초)면 false(던지지 않는다).
+    function send(url,data){
+      var ctl=typeof AbortController==='function'?new AbortController():null;
+      var timer=ctl?setTimeout(function(){ctl.abort();},20000):null;
+      return fetch(url,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(data),
+        signal:ctl?ctl.signal:undefined
+      }).then(function(r){return r.json().then(function(j){return r.ok&&String(j&&j.success)!=='false';},function(){return r.ok;});})
+      .catch(function(){return false;})
+      .then(function(ok){if(timer)clearTimeout(timer);return ok;});
+    }
     if(!modal||!form)return;
     function open(){
       modal.classList.add('open');
@@ -1493,13 +1509,15 @@
       };
       for(var sk in scores)data[sk]=scores[sk];
       data.요청문의사항=form.요청문의사항.value.trim();
-      fetch(ENDPOINT,{
-        method:'POST',
-        headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify(data)
-      }).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
-      .then(function(res){
-        if(!res.ok)throw new Error((res.j&&res.j.message)||'전송 실패');
+      // 매니징 서버에는 숨은 칸(자동 입력 막기)과 달력 칸 값도 같이 — 메일에는 그대로 예전 칸만.
+      var mdata={};
+      for(var dk in data)if(dk!=='_subject')mdata[dk]=data[dk];
+      mdata._gotcha=form._gotcha.value;
+      mdata.levelTestDate=slot?slot.date:'';
+      mdata.levelTestTime=slot?slot.time:'';
+      Promise.all([send(MANAGING_ENDPOINT,mdata),send(ENDPOINT,data)])
+      .then(function(r){
+        if(!r[0]&&!r[1])throw new Error('전송 실패');
         msg.className='fmodal-msg ok';
         msg.textContent='예약 신청이 접수되었습니다. 학원에서 확인 후 연락드리겠습니다.';
         form.reset();
