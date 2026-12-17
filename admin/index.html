@@ -15,6 +15,7 @@
   button,input,textarea{font:inherit;color:inherit}
   button{cursor:pointer}
   .hidden{display:none!important}
+  input.secret{-webkit-text-security:disc;font-family:inherit}
 
   /* 로그인 */
   .login{min-height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);letter-spacing:-0.02em;-webkit-font-smoothing:antialiased}
@@ -253,7 +254,7 @@
       <summary>관리자용 — GitHub 토큰으로 로그인</summary>
       <form id="loginForm">
         <label for="tokenInput">GitHub 토큰</label>
-        <input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_로 시작하는 문자열" required />
+        <input id="tokenInput" type="text" class="secret" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_로 시작하는 문자열" required />
         <button class="btn btn-block" type="submit" id="loginBtn" style="margin-top:12px">토큰으로 로그인</button>
         <div class="msg" id="loginMsg"></div>
       </form>
@@ -599,6 +600,13 @@
   $('zmngForm').addEventListener('submit',function(e){
     e.preventDefault();
     var btn=$('zLoginBtn'),msg=$('zLoginMsg');
+    // 예전 토큰 로그인 때 브라우저가 GitHub 토큰을 「이 사이트 비밀번호」로 저장해 두었다가 여기 자동으로 채운다 — 매니징 서버로 보내지 않는다.
+    if(/^\s*(github_pat_|gh[pousr]_)/.test($('zPwInput').value)){
+      $('zPwInput').value='';$('zPwInput').focus();
+      msg.className='msg err';
+      msg.textContent='브라우저에 저장된 GitHub 토큰이 비밀번호 칸에 자동으로 들어갔어요. 매니징마스터 비밀번호를 입력해 주세요. (브라우저의 저장된 비밀번호에서 zestedu.co.kr 항목을 지우면 다시 안 들어가요)';
+      return;
+    }
     btn.disabled=true;msg.className='msg';msg.textContent='확인 중…';
     zapi('/auth/login',{method:'POST',auth:false,body:{loginId:$('zIdInput').value.trim(),password:$('zPwInput').value}}).then(function(d){
       $('zPwInput').value='';
