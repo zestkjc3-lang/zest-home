@@ -61,6 +61,10 @@
   .nav .tel{color:var(--ink);font-weight:800;font-size:15px}
   .nav .tel span{color:var(--muted-2);font-weight:600;font-size:12px;margin-right:5px}
   .burger{display:none;background:none;border:0;color:var(--ink);font-size:24px;cursor:pointer}
+  /* 로그인(관리자 편집 화면 /admin) — 메뉴바 맨 오른쪽. 상담문의 단추보다 눈에 덜 띄게 글자만 */
+  .nav .login{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:-14px;color:var(--muted);font-weight:700;font-size:14.5px;white-space:nowrap;transition:color .15s}
+  .nav .login svg{width:18px;height:18px;display:block;flex:none}
+  .nav .login:hover{color:var(--ink)}
 
   /* Hero */
   .hero{position:relative;overflow:hidden;background:#ffffff}
@@ -449,6 +453,10 @@
     nav.menu,.nav .tel{display:none}
     .burger{display:block}
     .nav{gap:12px}
+    /* 좁은 화면: 로그인은 사람 모양만(글자 숨김, 화면 읽기는 aria-label). 누르는 자리는 안쪽 여백으로 넓히고 바깥은 그만큼 당겨 줄 폭은 그대로 */
+    .nav .login{margin:-6px;padding:6px;color:var(--ink)}
+    .nav .login .lbl{display:none}
+    .nav .login svg{width:22px;height:22px}
     .brand{font-size:17px;gap:7px}
     .brand .mark{width:22px;height:26px}
     .brand small{display:none}
@@ -471,6 +479,11 @@
     .tmodal-photo{min-height:300px;aspect-ratio:4/3}
   }
   @media(max-width:560px){.feat-grid{grid-template-columns:1fr}}
+  /* 360px 미만(아이폰 SE 1세대 320px 등): 로그인 아이콘이 들어가도 메뉴바가 옆으로 넘치지 않게 간격 · 여백을 좁힌다 */
+  @media(max-width:359px){
+    .wrap.nav{gap:8px;padding:0 16px}
+    .nav .btn-sm{padding:10px 14px}
+  }
   .drawer{position:fixed;inset:0;z-index:80;background:var(--paper);display:none;flex-direction:column;padding:28px}
   .drawer.open{display:flex}
   .drawer .x{align-self:flex-end;background:none;border:0;color:var(--ink);font-size:30px;cursor:pointer}
@@ -503,6 +516,7 @@
     </nav>
     <div class="spacer"></div>
     <a href="#contact" class="btn btn-gold btn-sm">상담문의</a>
+    <a href="/admin/" class="login" aria-label="로그인"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lbl">로그인</span></a>
     <button class="burger" id="burger" aria-label="메뉴">☰</button>
   </div>
 </header>
@@ -1675,7 +1689,9 @@
       '.post-add{min-height:220px;border:3px dashed #c9bfa6;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#8a8170;cursor:pointer;background:rgba(255,255,255,.5)}'+
       '.post-add span{font-size:40px;line-height:1}.post-add b{font-size:16px}'+
       '.post-add:hover{border-color:#2f6fed;color:#2f6fed;background:#f5f8ff}'+
-      '.reveal{opacity:1!important;transform:none!important}';
+      '.reveal{opacity:1!important;transform:none!important}'+
+      // 편집 화면 안에서 로그인을 누르면 편집 화면이 미리보기 안에 또 열리므로 숨긴다
+      '.nav .login{display:none!important}';
     document.head.appendChild(st);
     if(heroSlider)heroSlider.setAutoplay(false);
     // 배너·카드·강사마다 「✏️ 수정」 버튼을 붙인다. 버튼 말고 다른 곳을 누르면 실제 홈페이지처럼 이동한다
