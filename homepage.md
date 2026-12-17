@@ -38,6 +38,7 @@
 - **저장:** 「저장하기」를 누르면 바뀐 JSON과 새 사진(`images/edit-날짜-시간-번호.확장자`)을 **커밋 하나**로 `main`에 올린다 → GitHub Pages가 1~2분 뒤 반영.
   - 매니징·구글 로그인: 브라우저 → 매니징 서버 저장 중계 `/api/homepage/github/*` → 서버 열쇠(`HOMEPAGE_GITHUB_TOKEN`)로 GitHub. 중계는 `data/*.json`·`images/edit-*`만, `main`만, 강제 덮어쓰기 없이 통과시키고 커밋 메시지 끝에 `편집: 매니징 계정 #번호` / `구글 가입 #번호`를 붙인다 (저장소가 공개라 이름·전화·메일은 넣지 않음 — 번호로 매니징 DB에서 찾는다).
   - 관리자용 GitHub 토큰 로그인: 예전처럼 브라우저가 GitHub API에 바로.
+  - ⚠️ 중계로 보내는 요청 머리는 `Authorization`·`Accept`·`Content-Type`만 (zmng-api `/api/homepage` CORS 허용 목록). 다른 머리(예: `X-GitHub-Api-Version`)를 붙이면 브라우저가 미리 묻기(preflight)에서 막아 로그인 직후 「서버에 연결하지 못했어요」로 튕긴다 (2026-12-17 실제로 발생). 시험할 때 Playwright `page.route`를 켜면 이 검사를 건너뛰므로 가로채기 없이 확인한다.
 - 다른 곳에서 같은 파일을 먼저 고쳤으면 덮어쓰지 않고 「새로고침 후 다시」 안내를 띄운다.
 - ⚠️ 배너·공지 카드·강사진은 이제 `index.html`이 아니라 `data/*.json`(또는 관리자 화면)에서 고친다.
 
