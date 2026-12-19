@@ -161,6 +161,7 @@
   .field{margin-bottom:16px}
   .field > label{display:block;font-weight:700;margin-bottom:6px}
   .field .hint{display:block;font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+  .field input[type=date]{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit}
   .field input[type=text],.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
   .field textarea{min-height:96px;resize:vertical;line-height:1.5}
   .field input:focus,.field textarea:focus{outline:2px solid rgba(47,111,237,.35);border-color:var(--blue)}
@@ -445,11 +446,14 @@
       thumb:function(it){var m=/<img[^>]+src="([^"]+)"/.exec(it.html||'');return m?m[1].replace(/&amp;/g,'&'):'';},
       fields:[
         {key:'_note',type:'articleNote'},
+        {key:'date',label:'올린 날짜',type:'date',hint:'새 글은 오늘 날짜가 자동으로 들어가요. 네이버·구글에 새 글을 알리는 목록(RSS)에서 이 날짜 순으로 보여요.'},
         {key:'blog',label:'블로그 원문 주소 (선택)',type:'text',hint:'넣으면 글 맨 아래에 「블로그 원문 보기」 버튼이 생겨요.'}
       ],
-      blank:function(){return {id:'a'+Date.now().toString(36),title:'새 글 제목',html:articleTemplate('','새 글 제목'),css:'',blog:''};}
+      blank:function(){return {id:'a'+Date.now().toString(36),title:'새 글 제목',date:today(),html:articleTemplate('','새 글 제목'),css:'',blog:''};}
     }
   };
+  // 오늘 날짜(YYYY-MM-DD, 이 컴퓨터 시간 기준) — 새 글의 「올린 날짜」. 저장하면 GitHub Actions 가 sitemap.xml · rss.xml 을 다시 만든다(.github/workflows/feeds.yml).
+  function today(){var d=new Date(),p=function(n){return ('0'+n).slice(-2);};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
   var ARTICLE_LINK='post.html?id=';
   function articleTemplate(img,title){
     var esc=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -916,6 +920,10 @@
       }else if(f.type==='articleNote'){
         box.innerHTML='<div style="font-size:13px;color:var(--muted);margin-bottom:4px">제목 (본문 맨 위 큰 글씨에서 고쳐요)</div><div data-article-title style="font-size:18px;font-weight:800;margin-bottom:12px"></div><div class="tip" style="margin:0"><b>본문은 왼쪽 미리보기에서 바로 고쳐요.</b><br>글자를 눌러 고치고, 위쪽 도구 막대로 <b>글씨체 · 크기 · 색 · 형광펜 · 정렬 · 목록 · 사진 · 디자인 상자</b>를 넣어요. 사진을 누르면 크기 바꾸기·바꾸기·지우기가 나와요.<br>다 고치면 오른쪽 위 <b>「저장하기」</b>.</div>';
         box.querySelector('[data-article-title]').textContent=articleTitle(it);
+      }else if(f.type==='date'){
+        var dt=el('input',{type:'date'});dt.value=it[f.key]||'';
+        dt.addEventListener('change',function(){it[f.key]=dt.value;changed(name);});
+        box.appendChild(dt);
       }else if(f.type==='fit'){
         box.appendChild(fitEditor(name,it,f.ratio));
       }else if(f.type==='lines'){
