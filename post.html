@@ -236,7 +236,9 @@ main{max-width:var(--maxw);margin:0 auto;padding:20px 16px 56px}
     var eb=document.createElement('button');eb.type='button';eb.className='zest-edit-btn';eb.textContent='눌러서 수정';
     eb.addEventListener('click',function(){window.parent.postMessage({type:'zest-article-open',id:id},origin);});
     var st=document.createElement('style');
-    st.textContent='main{position:relative}.zest-edit-anchor{position:absolute;top:14px;left:14px;z-index:30;opacity:0;pointer-events:none}.zest-edit-btn{border:0;border-radius:999px;background:#2f6fed;color:#fff;font:700 13px/1 Pretendard,sans-serif;padding:8px 12px;cursor:pointer;box-shadow:0 4px 12px -4px rgba(0,0,0,.45)}main:hover{outline:3px solid #2f6fed;outline-offset:3px}main:hover .zest-edit-anchor,main:focus-within .zest-edit-anchor{opacity:1;pointer-events:auto}.zest-edit-btn:hover{background:#1f57c9}';
+    st.textContent='main{position:relative}.zest-edit-anchor{position:absolute;top:14px;left:14px;z-index:30;opacity:0;pointer-events:none}.zest-edit-btn{border:0;border-radius:999px;background:#2f6fed;color:#fff;font:700 13px/1 Pretendard,sans-serif;padding:8px 12px;cursor:pointer;box-shadow:0 4px 12px -4px rgba(0,0,0,.45)}main:hover{outline:3px solid #2f6fed;outline-offset:3px}main:hover .zest-edit-anchor,main:focus-within .zest-edit-anchor{opacity:1;pointer-events:auto}.zest-edit-btn:hover{background:#1f57c9}'+
+      // 휴대폰·태블릿(마우스 없음)은 늘 보이게 — 홈페이지 미리보기(index.html 편집 모드)와 같은 규칙
+      '@media (hover:none){.zest-edit-anchor{opacity:1;pointer-events:auto}.zest-edit-btn{font-size:14px;padding:10px 14px}}';
     document.head.appendChild(st);
     var anchor=document.createElement('div');anchor.className='zest-edit-anchor';anchor.appendChild(eb);content.before(anchor);
   }

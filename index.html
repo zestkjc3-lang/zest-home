@@ -1760,6 +1760,8 @@
       '.zest-edit-btn{position:absolute;top:10px;left:10px;z-index:6;border:0;border-radius:999px;background:#2f6fed;color:#fff;font:700 13px/1 Pretendard,sans-serif;padding:7px 11px;cursor:pointer;box-shadow:0 4px 12px -4px rgba(0,0,0,.45);opacity:0;pointer-events:none}'+
       '[data-edit]:hover>.zest-edit-btn,[data-edit]:focus-within>.zest-edit-btn{opacity:1;pointer-events:auto}'+
       '.zest-edit-btn:hover{background:#1f57c9}'+
+      // 휴대폰·태블릿(마우스 없음)은 마우스를 올릴 수 없어 단추가 안 보였다(2026-12-19) — 늘 보이게, 손가락으로 누르기 좋게 조금 크게
+      '@media (hover:none){.zest-edit-btn{opacity:1;pointer-events:auto;font-size:14px;padding:10px 14px}}'+
       '.post-add{min-height:220px;border:3px dashed #c9bfa6;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#8a8170;cursor:pointer;background:rgba(255,255,255,.5)}'+
       '.post-add span{font-size:40px;line-height:1}.post-add b{font-size:16px}'+
       '.post-add:hover{border-color:#2f6fed;color:#2f6fed;background:#f5f8ff}'+
@@ -1801,7 +1803,8 @@
         // 배너는 슬라이드 틀(가로 넘김)을 기준으로 화면을 옮겨야 틀 안쪽이 밀리지 않는다
         var target=el;
         if(d.section==='banners'&&heroSlider){heroSlider.go(d.index);target=el.closest('.hero-slider');target.scrollLeft=0;}
-        target.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
+        // scroll:false = 미리보기에서 누른 것(이미 보이는 칸) — 편집 화면이 수정 칸으로 내려가는 것과 겹치지 않게 옮기지 않는다
+        if(d.scroll!==false)target.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
       }
     });
     parentWin.postMessage({type:'zest-ready'},origin);
