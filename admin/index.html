@@ -155,6 +155,24 @@
   .modal-box ol,.modal-box ul{margin:0;padding-left:20px;line-height:1.75}
   .modal-box .note{background:#fff8e6;border-radius:10px;padding:10px 12px;margin-top:18px;font-size:14px;line-height:1.6}
   .modal-box .close{margin-top:18px;width:100%}
+  .modal-box .sub{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
+  .modal-box .keys li{margin-bottom:3px}
+  /* 사용법 창 · 수정 칸 안내 — 화면에 있는 단추 모양 그대로(.k). 색은 그 단추와 같은 변수. */
+  .k{display:inline-block;border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:0 7px;margin:1px 0;font-size:13.5px;font-weight:700;line-height:1.75;white-space:nowrap;vertical-align:1px;color:var(--ink)}
+  .k.blue{color:var(--blue)}
+  .k.red{color:var(--red)}
+  .k.save{background:var(--green);border-color:var(--green);color:#fff}
+  .k.off{background:#a9bde9;border-color:#a9bde9;color:#fff}
+  .k.pill{background:var(--blue);border-color:var(--blue);color:#fff;border-radius:999px}
+  .k.dash{border:2px dashed var(--line);color:var(--muted)}
+  /* PC·휴대폰마다 다른 말 — 편집 화면 배치가 바뀌는 900px(아래 @media)와 같은 기준이라 늘 보이는 배치와 맞는다.
+     PC = 왼쪽 미리보기 · 오른쪽 수정 칸 / 900px 이하 = 위 미리보기 · 아래 수정 칸. */
+  .on-ph{display:none}
+  @media (max-width:900px){
+    .on-pc{display:none!important}
+    span.on-ph{display:inline}
+    li.on-ph{display:list-item}
+  }
   .add{width:100%;border:2px dashed var(--line);background:none;border-radius:12px;padding:12px;font-weight:700;color:var(--muted);margin-top:4px}
   .add:hover{border-color:var(--gold);color:var(--ink)}
   .back{border:0;background:none;padding:0 0 12px;font-weight:700;color:var(--blue)}
@@ -324,47 +342,63 @@
 <div class="modal hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="modal-box">
     <h2 id="helpTitle">사용법</h2>
-    <p style="margin:0;color:var(--muted);line-height:1.6">홈페이지 미리보기와 수정 칸이 함께 보여요. 고친 내용은 미리보기에 바로 보이고, <b>「저장하기」를 눌러야</b> 실제 홈페이지에 올라가요.</p>
+    <p style="margin:0;color:var(--muted);line-height:1.6"><span class="on-pc">왼쪽은 홈페이지 미리보기, 오른쪽은 수정 칸이에요.</span><span class="on-ph">위는 홈페이지 미리보기, 아래는 수정 칸이에요.</span> 고친 내용은 미리보기에 바로 보이고, <b>맨 위 「저장하기」를 눌러야</b> 실제 홈페이지에 올라가요.</p>
+
+    <h3>🔘 맨 위 단추</h3>
+    <ul class="keys">
+      <li><span class="k off">저장하기</span> 고친 게 없을 때는 연한 파란색이라 눌러지지 않아요. 고치면 <span class="k save">저장하기</span> 초록색으로 바뀌고, 누르면 1~2분 뒤 홈페이지에 반영돼요.</li>
+      <li><span class="k">되돌리기</span> 고친 게 있을 때만 「● 아직 저장 안 됨」과 함께 보여요. 저장 전 수정을 모두 처음으로 돌려요.</li>
+      <li><span class="k">🏅 상장 만들기</span> 새 창에서 상장·성적 발표 이미지를 만들어요. 엑셀 명단을 붙여넣으면 한꺼번에 나와요.</li>
+      <li><span class="k">👥 가입 승인</span> 원장·관리자에게만 보여요. 구글로 가입한 사람을 승인·거절해요. 빨간 숫자 = 승인을 기다리는 사람 수.</li>
+      <li><span class="k">사용법</span> 이 창 · <span class="k">로그아웃</span> 저장 안 한 수정이 있으면 한 번 더 물어요.</li>
+      <li class="on-pc"><span class="k">PC</span> <span class="k">휴대폰</span> 미리보기를 PC 폭·휴대폰 폭으로 바꿔 봐요.</li>
+    </ul>
 
     <h3>✏️ 고치기</h3>
     <ol>
-      <li>홈페이지 화면(미리보기)에서 바꾸고 싶은 <b>배너 · 공지 카드 · 강사 카드의 「✏️ 수정」 버튼</b>을 누르세요. 오른쪽 목록의 「✏️ 수정」을 눌러도 돼요.</li>
-      <li>버튼이 아닌 곳을 누르면 <b>실제 홈페이지처럼 이동</b>해요(상세 페이지·글·강사 프로필). 다른 페이지로 갔다면 위의 「← 홈페이지 미리보기로」로 돌아와요.</li>
-      <li>오른쪽에 수정 칸이 열려요. 글자를 고치면 미리보기에 바로 반영돼요.</li>
-      <li>다 고쳤으면 오른쪽 위 초록색 <b>「저장하기」</b>를 누르세요. 1~2분 뒤 홈페이지에 반영돼요.</li>
+      <li><span class="on-pc">오른쪽</span><span class="on-ph">아래</span> 수정 칸 맨 위 탭 <b>메인 배너 · 공지 카드 · 강사진</b> 중 하나를 고르세요.</li>
+      <li>목록에서 고칠 줄의 <span class="k blue">✏️ 수정</span>을 누르세요.<span class="on-pc"> 미리보기의 배너·카드·강사 위에 마우스를 올리면 나오는 <span class="k pill">눌러서 수정</span>을 눌러도 돼요.</span><span class="on-ph"> 미리보기의 「눌러서 수정」은 마우스를 올려야 보이는 단추라, 휴대폰에서는 목록의 「✏️ 수정」을 쓰세요.</span></li>
+      <li>수정 칸에서 사진·글자를 고치면 미리보기에 바로 보여요. 다 고쳤으면 <span class="k">완료</span> 또는 「← 목록으로」.</li>
+      <li>맨 위 <span class="k save">저장하기</span>를 누르세요. 1~2분 뒤 홈페이지에 반영돼요.</li>
     </ol>
+    <p class="sub">미리보기에서 단추가 아닌 곳을 누르면 실제 홈페이지처럼 이동해요(글·강사 프로필). 다른 페이지로 갔으면 미리보기 위 「← 홈페이지 미리보기로」로 돌아와요.</p>
 
-    <h3>🖼 사진 바꾸기 · 내려받기</h3>
+    <h3>🖼 사진</h3>
     <ul>
-      <li><b>사진 바꾸기</b>: 컴퓨터나 휴대폰에서 새 사진을 고르면 끝이에요. 너무 큰 사진은 자동으로 알맞게 줄여요.</li>
-      <li><b>사진 다운로드</b>: 지금 걸려 있는 사진을 내 컴퓨터에 저장해요. 수정 전 원본을 보관할 때 쓰세요.</li>
-      <li>배너는 <b>가로 사진(약 1024 × 716)</b>, 공지 카드는 <b>정사각형</b>, 강사는 <b>세로 사진</b>이 잘 맞아요.</li>
+      <li>사진 아래 <span class="k blue">사진 바꾸기</span>(사진이 없으면 「사진 올리기」)로 새 사진을 골라요. JPG·PNG·WEBP, 20MB까지 — 큰 사진은 가로 2000px로 저절로 줄여요.</li>
+      <li><span class="k blue">사진 다운로드</span> 지금 걸린 사진을 내 기기에 저장해요. 바꾸기 전 원본을 보관할 때 쓰세요.</li>
+      <li>잘 맞는 사진: 배너 <b>가로(약 1024 × 716)</b> · 공지 카드 <b>정사각형</b> · 강사 <b>세로</b>.</li>
+      <li><b>사진 맞춤</b>(배너·공지 카드): 칸 크기는 그대로예요. 「꽉 채우기」는 넘치는 부분이 잘리고, 「전체 보이기」는 남는 곳을 「여백 색」으로 채워요. 사진을 끌어서 위치를 맞추고, 확대(100~300%) · 가로/세로 늘리기(50~200%, 글자·얼굴이 찌그러질 수 있어요) · 「↺ 처음 상태로」.</li>
     </ul>
 
     <h3>↕️ 순서 바꾸기</h3>
     <ul>
-      <li>오른쪽 목록에서 왼쪽 <b>⠿ 손잡이를 잡고 위아래로 끌어다 놓으세요.</b></li>
-      <li>맨 위에 있는 것이 홈페이지에서도 첫 번째로 보여요.</li>
+      <li>목록 왼쪽 <b>⠿ 손잡이</b>를 <span class="on-pc">잡고</span><span class="on-ph">손가락으로 누른 채</span> 위아래로 끌어다 놓으세요.</li>
+      <li>맨 위가 홈페이지에서도 첫 번째예요. 새 공지 카드는 맨 앞(왼쪽 위)에 들어가요.</li>
     </ul>
 
-    <h3>✍️ 글 쓰기 · 글 고치기 (카드·배너를 누르면 열리는 글)</h3>
+    <h3>📝 글 (카드·배너를 누르면 열리는 글)</h3>
     <ol>
-      <li>미리보기에서 <b>공지 카드나 배너 사진을 누르면</b> 연결된 글로 이동해요. 글 위에 마우스를 올리면 <b>「눌러서 수정」</b>이 나와요. 카드·배너 사진·제목을 고치려면 그 위에 마우스를 올려 같은 버튼을 누르세요. 아직 글이 없는 카드는 수정 칸의 <b>「새 글 쓰고 연결하기」</b>로 만들어요.</li>
-      <li>왼쪽 미리보기가 <b>글 화면</b>으로 바뀌어요. 글자를 바로 눌러서 고치면 돼요.</li>
-      <li>위쪽 도구 막대: <b>글씨체 · 크기 · 굵게 · 색 · 형광펜 · 정렬 · 목록 · 소제목 · 링크 · 구분선 · 📷 사진 · 🧩 디자인 상자</b>(번호 카드, 단계 상자, 강조 상자, 사진 2칸 등).</li>
-      <li>사진을 누르면 <b>작게 · 중간 · 원래 크기 · 사진 바꾸기 · 지우기</b>가 나와요. 사진 파일을 복사해서 붙여넣어도 돼요.</li>
-      <li>잘못 고쳤으면 도구 막대의 <b>↶ 되돌리기</b>, 저장 전 전체를 되돌리려면 위의 「되돌리기」.</li>
+      <li><b>열기</b>: 목록의 <span class="k blue">📝 글</span>을 누르세요(글이 연결된 배너·카드에만 있어요).<span class="on-pc"> 미리보기에서 카드·배너를 눌러 글로 들어간 뒤, 글 위에 마우스를 올리면 나오는 「눌러서 수정」도 돼요.</span> 카드·배너에 연결 안 된 글(프로그램 소개 등)은 「공지 카드」 탭 맨 아래 「📄 카드·배너에 연결 안 된 글」에 있어요.</li>
+      <li><b>새 글</b>: 글이 없는 배너·카드의 수정 칸에서 <span class="k">✏️ 새 글 쓰고 연결하기</span> → 카드 제목·사진을 가져온 새 글이 열리고 저절로 연결돼요.</li>
+      <li>글을 열면 <span class="on-pc">왼쪽</span><span class="on-ph">위</span> 미리보기가 글 화면으로 바뀌어요. 글자를 바로 눌러 고치세요. 본문 맨 위 큰 제목이 글 제목이 돼요.</li>
+      <li>위쪽 도구 막대: <b>↶ 되돌리기 · 글씨체 · 크기 · 굵게 · 색 · 형광펜 · 정렬 · 목록 · 소제목 · 링크 · 구분선 · 📷 사진 · 🧩 디자인 상자 · 서식 지우기</b>.</li>
+      <li>사진을 누르면 <b>작게 · 중간 · 원래 크기 · 사진 바꾸기 · 지우기</b>가 나와요. 사진 파일을 끌어다 놓거나 붙여넣어도 돼요. 회색 빈 사진 칸이 남아 있으면 저장이 막혀요.</li>
+      <li>수정 칸의 <b>올린 날짜</b>(새 글은 오늘 — 네이버·구글에 새 글을 알리는 순서) · <b>블로그 원문 주소</b>(넣으면 글 맨 아래에 「블로그 원문 보기」 단추).</li>
     </ol>
 
     <h3>➕ 추가 · 🗑 삭제</h3>
     <ul>
-      <li>목록 맨 아래 「+ 새 ○○ 추가」를 누르고 사진과 글을 넣으세요.</li>
-      <li>지우려면 목록의 「🗑 삭제」를 누르세요.</li>
+      <li>목록 맨 아래 <span class="k dash">+ 새 배너 추가</span>(카드·강사도 같아요). 공지 카드는 미리보기 빈자리의 「＋ 여기에 새 카드 추가」를 눌러도 돼요.</li>
+      <li>공지 카드는 한 줄에 3개, <b>최대 6개</b>예요. 6개면 하나를 지워야 새로 넣을 수 있어요.</li>
+      <li>지우기: 목록의 <span class="k red">🗑 삭제</span> 또는 수정 칸 맨 아래 「이 ○○ 삭제」. 글을 지우면 연결된 카드·배너는 눌러도 이동하지 않아요.</li>
+      <li>사진이 빈 배너, 사진·제목이 빈 카드, 이름·사진이 빈 강사는 저장할 때 그 칸을 열어 알려 줘요 — 채우거나 지운 뒤 저장하세요.</li>
     </ul>
 
     <div class="note">
-      <b>실수했어요!</b> → 저장하기 전이면 위의 <b>「되돌리기」</b>를 누르면 처음 상태로 돌아가요.<br>
-      저장 후에는 1~2분 뒤 홈페이지에 반영돼요. 저장한 뒤 잘못된 걸 알았다면 같은 방법으로 다시 고쳐서 저장하면 돼요.
+      <b>실수했어요!</b> → 저장 전이면 맨 위 <b>「되돌리기」</b>로 처음 상태로 돌아가요. 저장한 뒤라면 같은 방법으로 다시 고쳐 저장하면 돼요.<br>
+      <b>「다른 곳에서 … 먼저 수정했어요」</b>가 뜨면 → 고친 내용을 메모해 두고 새로고침한 뒤 다시 고쳐 저장하세요.<br>
+      저장하지 않고 창을 닫거나 로그아웃하면 고친 내용이 사라져요.
     </div>
     <button class="btn btn-primary close" type="button" id="helpClose">알겠어요</button>
   </div>
@@ -794,7 +828,8 @@
     syncPreview();
     if(editing>=0&&items[editing]){renderForm(body,sec,items[editing]);return;}
     var tip=el('div',{'class':'tip'});
-    tip.innerHTML='<ol><li>홈페이지 화면에서 고칠 곳의 <b>「✏️ 수정」 버튼</b>을 누르세요 (또는 아래 「수정」)</li><li>오른쪽에서 사진·글을 고치세요</li><li>다 되면 위의 <b>「저장하기」</b></li></ol><div style="margin-top:6px;font-size:13px">미리보기는 실제 홈페이지와 똑같이 눌러서 이동해 볼 수 있어요.</div>';
+    // 말은 사용법 창(#helpModal 「✏️ 고치기」)과 같게 — PC·휴대폰 배치 말은 .on-pc · .on-ph
+    tip.innerHTML='<ol><li>아래 목록에서 고칠 줄의 <b>「✏️ 수정」</b>을 누르세요<span class="on-pc"> (미리보기에서 마우스를 올리면 나오는 「눌러서 수정」도 돼요)</span></li><li>사진·글을 고치면 미리보기에 바로 보여요</li><li>다 되면 맨 위 <b>「저장하기」</b></li></ol><div style="margin-top:6px;font-size:13px">미리보기는 실제 홈페이지와 똑같이 눌러서 이동해 볼 수 있어요. 자세한 건 맨 위 「사용법」.</div>';
     body.appendChild(tip);
     if(sec.tip)body.appendChild(el('div',{'class':'hint',style:'color:var(--muted);font-size:13px;margin:-4px 0 12px',text:sec.tip}));
     items.forEach(function(it,k){
@@ -918,7 +953,7 @@
         pic.appendChild(acts);
         box.appendChild(pic);
       }else if(f.type==='articleNote'){
-        box.innerHTML='<div style="font-size:13px;color:var(--muted);margin-bottom:4px">제목 (본문 맨 위 큰 글씨에서 고쳐요)</div><div data-article-title style="font-size:18px;font-weight:800;margin-bottom:12px"></div><div class="tip" style="margin:0"><b>본문은 왼쪽 미리보기에서 바로 고쳐요.</b><br>글자를 눌러 고치고, 위쪽 도구 막대로 <b>글씨체 · 크기 · 색 · 형광펜 · 정렬 · 목록 · 사진 · 디자인 상자</b>를 넣어요. 사진을 누르면 크기 바꾸기·바꾸기·지우기가 나와요.<br>다 고치면 오른쪽 위 <b>「저장하기」</b>.</div>';
+        box.innerHTML='<div style="font-size:13px;color:var(--muted);margin-bottom:4px">제목 (본문 맨 위 큰 글씨에서 고쳐요)</div><div data-article-title style="font-size:18px;font-weight:800;margin-bottom:12px"></div><div class="tip" style="margin:0"><b>본문은 <span class="on-pc">왼쪽</span><span class="on-ph">위</span> 미리보기에서 바로 고쳐요.</b><br>글자를 눌러 고치고, 위쪽 도구 막대로 <b>글씨체 · 크기 · 색 · 형광펜 · 정렬 · 목록 · 사진 · 디자인 상자</b>를 넣어요. 사진을 누르면 크기 바꾸기·바꾸기·지우기가 나와요.<br>다 고치면 맨 위 <b>「저장하기」</b>.</div>';
         box.querySelector('[data-article-title]').textContent=articleTitle(it);
       }else if(f.type==='date'){
         var dt=el('input',{type:'date'});dt.value=it[f.key]||'';
