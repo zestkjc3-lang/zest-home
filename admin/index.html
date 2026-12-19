@@ -8,7 +8,9 @@
 <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <style>
-  :root{--ink:#1c1a15;--muted:#6b6558;--line:#e3ddcf;--bg:#f6f3ec;--paper:#fff;--gold:#b99a57;--blue:#2f6fed;--red:#d9480f;--green:#2b8a3e}
+  :root{--ink:#1c1a15;--muted:#6b6558;--line:#e3ddcf;--bg:#f6f3ec;--paper:#fff;--gold:#b99a57;--blue:#2f6fed;--red:#d9480f;--green:#2b8a3e;
+    /* 제스트 스타일 단추(맨 위 단추 · 목록 줄 단추) 색 — 매니징 zmng-web managing.css 의 --color-* 와 같은 값 */
+    --z-line:rgba(0,0,0,.12);--z-line2:rgba(0,0,0,.24);--z-text1:#1a1a18;--z-text2:#5f5e5a;--z-bg2:#f6f5f2;--z-bg3:#efeee9;--z-danger:#a32d2d;--z-danger-bg:#fcebeb}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
   body{font-family:Pretendard,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
@@ -104,11 +106,27 @@
   .topbar h1{font-size:17px;margin:0 8px 0 0}
   .topbar .who{color:var(--muted);font-size:13px}
   .topbar .spacer{flex:1}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  .seg button{border:0;background:var(--paper);padding:8px 12px;font-weight:600;color:var(--muted)}
-  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  /* 맨 위 단추 = 제스트 스타일 (2026-12-19) — 목록 줄 단추(.item .ctl button)와 같은 꼴, 맨 위라 조금 크게(높이 36px · 14px):
+     회색 글자 · 얇은 회색 테두리 · 모서리 3px(제스트 라운딩) · lucide 선 아이콘(그림은 스크립트 ZICON, 단추의 data-zi 로 넣는다).
+     저장하기만 색 그대로 — 고친 게 없으면 연한 파랑(눌러지지 않음) · 고치면 초록(사용법 창 .k.off · .k.save 와 같이). */
+  .zb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px 0 10px;border:1px solid var(--z-line);border-radius:3px;background:#fff;color:var(--z-text2);font-size:14px;font-weight:500;line-height:1;white-space:nowrap;text-decoration:none;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+  .zb svg{width:16px;height:16px;flex:none;stroke-width:1.9}
+  .zb:active{background:var(--z-bg3)}
+  .zb:focus-visible{outline:2px solid var(--z-line2);outline-offset:1px}
+  .zb .badge{margin-left:0}
+  .zb.zb-save{padding:0 16px 0 13px;border-color:#a9bde9;background:#a9bde9;color:#fff;font-weight:700;cursor:default}
+  .zb.zb-save:not(:disabled){border-color:var(--green);background:var(--green);font-size:15px;cursor:pointer}
+  /* PC · 휴대폰 미리보기 고르기 — 켜진 쪽 = 회색 채움(매니징 켜진 칩 mm-tab.on 과 같은 회색 계열) */
+  .seg{display:inline-flex;height:36px;border:1px solid var(--z-line);border-radius:3px;overflow:hidden;background:#fff}
+  .seg button{display:inline-flex;align-items:center;gap:5px;border:0;background:#fff;padding:0 11px 0 9px;font-size:14px;font-weight:500;color:var(--z-text2);transition:background-color .12s ease,color .12s ease}
+  .seg button + button{border-left:1px solid var(--z-line)}
+  .seg button svg{width:15px;height:15px;flex:none;stroke-width:1.9}
+  .seg button[aria-pressed="true"]{background:var(--z-bg3);color:var(--z-text1);font-weight:600}
+  @media (hover:hover){
+    .zb:not(.zb-save):hover,.seg button[aria-pressed="false"]:hover{background:var(--z-bg2);border-color:var(--z-line2);color:var(--z-text1)}
+    .zb.zb-save:not(:disabled):hover{background:#237032;border-color:#237032}
+  }
   .dirty{font-size:14px;font-weight:800;color:var(--red)}
-  #saveBtn:not(:disabled){background:var(--green);border-color:var(--green);padding:10px 22px;font-size:16px}
   .main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0;min-width:0}
   .preview{padding:16px;min-height:0;display:flex;justify-content:center;background:#e9e4d8}
   .frame-wrap{width:100%;height:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px -18px rgba(0,0,0,.4);transition:width .2s}
@@ -135,8 +153,7 @@
   .item .ctl{flex-direction:column;gap:4px}
   /* 목록 줄 단추(수정 · 글 · 삭제) = 제스트 스타일 (2026-12-19) — 매니징 도구줄 단추(mm-tab)와 같은 값:
      회색(slate) 글자 · 얇은 회색 테두리 · 모서리 3px(제스트 라운딩) · lucide 선 아이콘(매니징 「시험명 수정」 PenLine · 「항목 삭제」 Trash2 와 같은 그림).
-     색은 아래 --z-* 한 곳(매니징 managing.css 의 --color-* 와 같은 값). 삭제도 평소엔 회색 — 빨강은 마우스를 올렸을 때 · 삭제 확인 창에만. */
-  .item .ctl{--z-line:rgba(0,0,0,.12);--z-line2:rgba(0,0,0,.24);--z-text1:#1a1a18;--z-text2:#5f5e5a;--z-bg2:#f6f5f2;--z-bg3:#efeee9;--z-danger:#a32d2d;--z-danger-bg:#fcebeb}
+     색은 :root 의 --z-* 한 곳(매니징 managing.css 의 --color-* 와 같은 값). 삭제도 평소엔 회색 — 빨강은 마우스를 올렸을 때 · 삭제 확인 창에만. */
   .item .ctl button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--z-line);background:#fff;border-radius:3px;height:30px;padding:0 10px 0 8px;font-size:13px;font-weight:500;color:var(--z-text2);white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
   .item .ctl button svg{width:15px;height:15px;flex:none;stroke-width:1.9}
   /* 올림(hover)은 마우스에서만 — 휴대폰은 누른 뒤에도 올림 모양이 남아(삭제 확인을 취소하면 빨간 채로) 뺀다 */
@@ -175,9 +192,10 @@
   .k.off{background:#a9bde9;border-color:#a9bde9;color:#fff}
   .k.pill{background:var(--blue);border-color:var(--blue);color:#fff;border-radius:999px}
   .k.dash{border:2px dashed var(--line);color:var(--muted)}
-  /* 목록 줄 단추(수정 · 글 · 삭제) 모양 — 위 「.item .ctl button」 제스트 스타일과 같은 값 */
-  .k.z{display:inline-flex;align-items:center;gap:4px;border-color:rgba(0,0,0,.12);border-radius:3px;padding:0 7px 0 6px;font-weight:500;color:#5f5e5a}
-  .k.z svg{width:13px;height:13px;flex:none;stroke-width:2}
+  /* 제스트 스타일 단추(맨 위 단추 · 목록 줄 단추) 모양 — 위 「.zb」 · 「.item .ctl button」 과 같은 값. 아이콘은 data-zi 로 넣는다 */
+  .k[data-zi]{display:inline-flex;align-items:center;gap:4px;border-radius:3px;padding:0 7px 0 6px}
+  .k[data-zi] svg{width:13px;height:13px;flex:none;stroke-width:2}
+  .k.z{border-color:var(--z-line);font-weight:500;color:var(--z-text2)}
   /* PC·휴대폰마다 다른 말 — 편집 화면 배치가 바뀌는 900px(아래 @media)와 같은 기준이라 늘 보이는 배치와 맞는다.
      PC = 왼쪽 미리보기 · 오른쪽 수정 칸 / 900px 이하 = 위 미리보기 · 아래 수정 칸. */
   .on-ph{display:none}
@@ -234,8 +252,8 @@
     .topbar{position:sticky;top:0;z-index:10;gap:8px;padding:8px 12px}
     .topbar h1{font-size:16px;margin:0}
     .topbar .who,.seg-device,.topbar .spacer{display:none}
-    .topbar .btn{padding:8px 11px;font-size:14px}
-    #saveBtn:not(:disabled){padding:8px 14px;font-size:15px}
+    .zb{padding:0 11px 0 9px}
+    .zb.zb-save{padding:0 14px 0 12px}
     .topbar h1{flex:1 0 100%}
     .dirty{flex:1 0 100%;order:9}
     .main{grid-template-columns:minmax(0,1fr);grid-template-rows:60vh auto}
@@ -323,16 +341,17 @@
     <span class="who" id="whoText"></span>
     <span class="spacer"></span>
     <div class="seg seg-device" role="group" aria-label="미리보기 크기">
-      <button type="button" data-device="pc" aria-pressed="true">PC</button>
-      <button type="button" data-device="mobile" aria-pressed="false">휴대폰</button>
+      <button type="button" data-device="pc" data-zi="pc" aria-pressed="true">PC</button>
+      <button type="button" data-device="mobile" data-zi="phone" aria-pressed="false">휴대폰</button>
     </div>
     <span class="dirty hidden" id="dirtyText"></span>
-    <button class="btn hidden" type="button" id="discardBtn">되돌리기</button>
-    <button class="btn btn-primary" type="button" id="saveBtn" disabled>저장하기</button>
-    <a class="btn" href="certificates.html" target="_blank" rel="noopener" style="text-decoration:none">🏅 상장 만들기</a>
-    <button class="btn hidden" type="button" id="approveBtn">👥 가입 승인<span class="badge hidden" id="approveCount"></span></button>
-    <button class="btn" type="button" id="helpBtn">사용법</button>
-    <button class="btn" type="button" id="logoutBtn">로그아웃</button>
+    <!-- 맨 위 단추 = 제스트 스타일(.zb) — 아이콘은 data-zi(스크립트 ZICON). 저장하기 글자는 저장 중에 #saveLabel 만 바꾼다(아이콘이 지워지지 않게) -->
+    <button class="zb hidden" type="button" id="discardBtn" data-zi="undo">되돌리기</button>
+    <button class="zb zb-save" type="button" id="saveBtn" data-zi="save" disabled><span id="saveLabel">저장하기</span></button>
+    <a class="zb" href="certificates.html" target="_blank" rel="noopener" data-zi="award">상장 만들기</a>
+    <button class="zb hidden" type="button" id="approveBtn" data-zi="approve">가입 승인<span class="badge hidden" id="approveCount"></span></button>
+    <button class="zb" type="button" id="helpBtn" data-zi="help">사용법</button>
+    <button class="zb" type="button" id="logoutBtn" data-zi="logout">로그아웃</button>
   </header>
   <div class="main">
     <div class="preview">
@@ -359,12 +378,12 @@
 
     <h3>🔘 맨 위 단추</h3>
     <ul class="keys">
-      <li><span class="k off">저장하기</span> 고친 게 없을 때는 연한 파란색이라 눌러지지 않아요. 고치면 <span class="k save">저장하기</span> 초록색으로 바뀌고, 누르면 1~2분 뒤 홈페이지에 반영돼요.</li>
-      <li><span class="k">되돌리기</span> 고친 게 있을 때만 「● 아직 저장 안 됨」과 함께 보여요. 저장 전 수정을 모두 처음으로 돌려요.</li>
-      <li><span class="k">🏅 상장 만들기</span> 새 창에서 상장·성적 발표 이미지를 만들어요. 엑셀 명단을 붙여넣으면 한꺼번에 나와요.</li>
-      <li><span class="k">👥 가입 승인</span> 원장·관리자에게만 보여요. 구글로 가입한 사람을 승인·거절해요. 빨간 숫자 = 승인을 기다리는 사람 수.</li>
-      <li><span class="k">사용법</span> 이 창 · <span class="k">로그아웃</span> 저장 안 한 수정이 있으면 한 번 더 물어요.</li>
-      <li class="on-pc"><span class="k">PC</span> <span class="k">휴대폰</span> 미리보기를 PC 폭·휴대폰 폭으로 바꿔 봐요.</li>
+      <li><span class="k off" data-zi="save">저장하기</span> 고친 게 없을 때는 연한 파란색이라 눌러지지 않아요. 고치면 <span class="k save" data-zi="save">저장하기</span> 초록색으로 바뀌고, 누르면 1~2분 뒤 홈페이지에 반영돼요.</li>
+      <li><span class="k z" data-zi="undo">되돌리기</span> 고친 게 있을 때만 「● 아직 저장 안 됨」과 함께 보여요. 저장 전 수정을 모두 처음으로 돌려요.</li>
+      <li><span class="k z" data-zi="award">상장 만들기</span> 새 창에서 상장·성적 발표 이미지를 만들어요. 엑셀 명단을 붙여넣으면 한꺼번에 나와요.</li>
+      <li><span class="k z" data-zi="approve">가입 승인</span> 원장·관리자에게만 보여요. 구글로 가입한 사람을 승인·거절해요. 빨간 숫자 = 승인을 기다리는 사람 수.</li>
+      <li><span class="k z" data-zi="help">사용법</span> 이 창 · <span class="k z" data-zi="logout">로그아웃</span> 저장 안 한 수정이 있으면 한 번 더 물어요.</li>
+      <li class="on-pc"><span class="k z" data-zi="pc">PC</span> <span class="k z" data-zi="phone">휴대폰</span> 미리보기를 PC 폭·휴대폰 폭으로 바꿔 봐요.</li>
     </ul>
 
     <h3>✏️ 고치기</h3>
@@ -372,7 +391,7 @@
       <li><span class="on-pc">오른쪽</span><span class="on-ph">아래</span> 수정 칸 맨 위 탭 <b>메인 배너 · 공지 카드 · 강사진</b> 중 하나를 고르세요.</li>
       <li>목록에서 고칠 줄의 <span class="k z" data-zi="edit">수정</span>을 누르세요.<span class="on-pc"> 미리보기의 배너·카드·강사 위에 마우스를 올리면 나오는 <span class="k pill">눌러서 수정</span>을 눌러도 돼요.</span><span class="on-ph"> 미리보기의 「눌러서 수정」은 마우스를 올려야 보이는 단추라, 휴대폰에서는 목록의 「수정」을 쓰세요.</span></li>
       <li>수정 칸에서 사진·글자를 고치면 미리보기에 바로 보여요. 다 고쳤으면 <span class="k">완료</span> 또는 「← 목록으로」.</li>
-      <li>맨 위 <span class="k save">저장하기</span>를 누르세요. 1~2분 뒤 홈페이지에 반영돼요.</li>
+      <li>맨 위 <span class="k save" data-zi="save">저장하기</span>를 누르세요. 1~2분 뒤 홈페이지에 반영돼요.</li>
     </ol>
     <p class="sub">미리보기에서 단추가 아닌 곳을 누르면 실제 홈페이지처럼 이동해요(글·강사 프로필). 다른 페이지로 갔으면 미리보기 위 「← 홈페이지 미리보기로」로 돌아와요.</p>
 
@@ -826,12 +845,22 @@
     (kids||[]).forEach(function(c){if(c)n.appendChild(c);});
     return n;
   }
-  // 목록 줄 단추 아이콘 = lucide 0.545 선 아이콘(매니징 zmng-web 이 쓰는 판) — 수정 PenLine · 글 FileText · 삭제 Trash2.
-  // 사용법 창의 단추 그림(.k.z[data-zi])도 이 표 하나에서 그린다.
+  // 제스트 스타일 단추 아이콘 = lucide 0.545 선 아이콘(매니징 zmng-web 이 쓰는 판). 그림은 이 표 한 곳 —
+  // 목록 줄 단추(zbtn) · 맨 위 단추와 사용법 창의 단추 그림(HTML 의 data-zi)이 모두 여기서 그린다.
+  //  목록: 수정 PenLine · 글 FileText · 삭제 Trash2
+  //  맨 위: 저장하기 Save · 되돌리기 Undo2 · 상장 만들기 Award · 가입 승인 UserCheck · 사용법 BookOpen(매니징 「설명서」) · 로그아웃 LogOut(매니징 계정 메뉴) · PC Monitor · 휴대폰 Smartphone
   var ZICON={
     edit:'<path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
     article:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
-    del:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'
+    del:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
+    undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+    award:'<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
+    approve:'<path d="m16 11 2 2 4-4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',
+    help:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    logout:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+    pc:'<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+    phone:'<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>'
   };
   function zsvg(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ZICON[name]+'</svg>';}
   // 아이콘 + 글자 단추. 글자는 늘 코드에 적은 고정 말(수정 · 글 · 삭제)이라 innerHTML 로 넣는다.
@@ -840,7 +869,7 @@
     b.innerHTML=zsvg(icon)+'<span>'+label+'</span>';
     return b;
   }
-  [].forEach.call(document.querySelectorAll('.k.z[data-zi]'),function(k){k.insertAdjacentHTML('afterbegin',zsvg(k.getAttribute('data-zi')));});
+  [].forEach.call(document.querySelectorAll('[data-zi]'),function(k){if(ZICON[k.getAttribute('data-zi')])k.insertAdjacentHTML('afterbegin',zsvg(k.getAttribute('data-zi')));});
   function changed(name){ if(name==='articles')sendArticle(); else pushSection(name); updateDirty(); }
 
   function openItem(name,index){
@@ -1241,7 +1270,7 @@
         }
       }
     }
-    var btn=$('saveBtn');btn.disabled=true;btn.textContent='저장 중…';
+    var btn=$('saveBtn');btn.disabled=true;$('saveLabel').textContent='저장 중…';
     var headSha,baseTree,entries=[],seq=0,st=stamp(),out={};
     names.forEach(function(n){out[n]=JSON.parse(JSON.stringify(data[n]));});
     // 1) 다른 사람이 먼저 같은 파일을 고쳤는지 확인
@@ -1309,7 +1338,7 @@
         err.status===422||err.status===409?'저장하는 사이 홈페이지가 바뀌었어요. 잠시 후 다시 저장해 주세요.':
         ('저장하지 못했어요: '+err.message),'err');
       names.forEach(pushSection);renderPanel();updateDirty();
-    }).then(function(){btn.textContent='저장하기';updateDirty();});
+    }).then(function(){$('saveLabel').textContent='저장하기';updateDirty();});
   });
 
   var toastTimer;
