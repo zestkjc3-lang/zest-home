@@ -88,6 +88,8 @@
   .zb svg{width:16px;height:16px;flex:none;stroke-width:1.9}
   .zb:active{background:var(--z-bg3)}
   .zb:focus-visible{outline:2px solid var(--z-line2);outline-offset:1px}
+  /* 「메일함」 안 읽은 수 — 빨간 숫자(원장·관리자만 보이는 단추) */
+  .zb .zn{display:inline-block;min-width:19px;padding:1px 6px;border-radius:999px;background:var(--red);color:#fff;font-size:11.5px;font-weight:800;line-height:1.45;text-align:center}
   .zb.zb-save{padding:0 16px 0 13px;border-color:#a9bde9;background:#a9bde9;color:#fff;font-weight:700;cursor:default}
   .zb.zb-save:not(:disabled){border-color:var(--green);background:var(--green);font-size:15px;cursor:pointer}
   /* PC · 휴대폰 미리보기 고르기 — 켜진 쪽 = 회색 채움(매니징 켜진 칩 mm-tab.on 과 같은 회색 계열) */
@@ -288,6 +290,8 @@
     <button class="zb hidden" type="button" id="discardBtn" data-zi="undo">되돌리기</button>
     <button class="zb zb-save" type="button" id="saveBtn" data-zi="save" disabled><span id="saveLabel">저장하기</span></button>
     <a class="zb" href="certificates.html" target="_blank" rel="noopener" data-zi="award">상장 만들기</a>
+    <!-- 홈페이지 메일함 @zestedu.co.kr(mail.html) — 원장·관리자(서버 me.mayMail)에게만. 새 탭(rel=opener: 「로그인 유지」를 끈 로그인도 새 탭에 이어지게) -->
+    <a class="zb hidden" href="mail.html" target="_blank" rel="opener" id="mailLink" data-zi="mail">메일함<span class="zn hidden" id="mailCount"></span></a>
     <button class="zb" type="button" id="helpBtn" data-zi="help">사용법</button>
     <button class="zb" type="button" id="logoutBtn" data-zi="logout">로그아웃</button>
   </header>
@@ -319,6 +323,7 @@
       <li><span class="k off" data-zi="save">저장하기</span> 고친 게 없을 때는 연한 파란색이라 눌러지지 않아요. 고치면 <span class="k save" data-zi="save">저장하기</span> 초록색으로 바뀌고, 누르면 1~2분 뒤 홈페이지에 반영돼요.</li>
       <li><span class="k z" data-zi="undo">되돌리기</span> 고친 게 있을 때만 「● 아직 저장 안 됨」과 함께 보여요. 저장 전 수정을 모두 처음으로 돌려요.</li>
       <li><span class="k z" data-zi="award">상장 만들기</span> 새 창에서 상장·성적 발표 이미지를 만들어요. 엑셀 명단을 붙여넣으면 한꺼번에 나와요.</li>
+      <li><span class="k z" data-zi="mail">메일함</span> 원장·관리자에게만 보여요. 새 창에서 <b>@zestedu.co.kr</b> 메일을 받고 보내요. 빨간 숫자 = 안 읽은 메일 수.</li>
       <li><span class="k z" data-zi="help">사용법</span> 이 창 · <span class="k z" data-zi="logout">로그아웃</span> 저장 안 한 수정이 있으면 한 번 더 물어요.</li>
       <li class="on-pc"><span class="k z" data-zi="pc">PC</span> <span class="k z" data-zi="phone">휴대폰</span> 미리보기를 PC 폭·휴대폰 폭으로 바꿔 봐요.</li>
     </ul>
@@ -564,8 +569,23 @@
     if(!who||!who.mayEdit)return Promise.reject(new Error('홈페이지를 고칠 수 있는 계정이 아닙니다(제스트에듀 직원만).'));
     token=t;remember=keep;me=who;
     saveAuth('zmng',t,keep);
-    return enterApp(who.name+' 님 · 매니징');
+    return enterApp(who.name+' 님 · 매니징').then(function(){
+      $('mailLink').classList.toggle('hidden',!who.mayMail);
+      refreshMailCount();
+    });
   }
+
+  // 원장·관리자 — 맨 위 「메일함」(홈페이지 메일함 @zestedu.co.kr, mail.html · 서버 /api/homepage/mail). 안 읽은 메일 수를 빨간 숫자로.
+  // 서버가 아직 메일함을 모르면(예전 서버 — me.mayMail 없음) 단추가 안 보인다.
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('api'))$('mailLink').href='mail.html?api='+encodeURIComponent(ZAPI);
+  function refreshMailCount(){
+    if(!me||!me.mayMail)return;
+    zapi('/mail/status').then(function(d){
+      var n=[].concat(d.boxes||[],d.others||[]).reduce(function(s,b){return s+(b.unread||0);},0);
+      $('mailCount').textContent=String(n);$('mailCount').classList.toggle('hidden',!n);
+    },function(){});
+  }
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')refreshMailCount();});
   function zmngFail(msgEl,err){
     token='';me=null;clearAuth();showView('loginView');
     msgEl.className='msg err';
@@ -663,7 +683,7 @@
   // 제스트 스타일 단추 아이콘 = lucide 0.545 선 아이콘(매니징 zmng-web 이 쓰는 판). 그림은 이 표 한 곳 —
   // 목록 줄 단추(zbtn) · 맨 위 단추와 사용법 창의 단추 그림(HTML 의 data-zi)이 모두 여기서 그린다.
   //  목록: 수정 PenLine · 글 FileText · 삭제 Trash2
-  //  맨 위: 저장하기 Save · 되돌리기 Undo2 · 상장 만들기 Award · 가입 승인 UserCheck · 사용법 BookOpen(매니징 「설명서」) · 로그아웃 LogOut(매니징 계정 메뉴) · PC Monitor · 휴대폰 Smartphone
+  //  맨 위: 저장하기 Save · 되돌리기 Undo2 · 상장 만들기 Award · 메일함 Mail · 사용법 BookOpen(매니징 「설명서」) · 로그아웃 LogOut(매니징 계정 메뉴) · PC Monitor · 휴대폰 Smartphone
   var ZICON={
     edit:'<path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
     article:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -674,7 +694,8 @@
     help:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
     logout:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
     pc:'<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
-    phone:'<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>'
+    phone:'<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+    mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'
   };
   function zsvg(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ZICON[name]+'</svg>';}
   // 아이콘 + 글자 단추. 글자는 늘 코드에 적은 고정 말(수정 · 글 · 삭제)이라 innerHTML 로 넣는다.

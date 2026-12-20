@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<title>메일함 · 제스트에듀</title>
+<link rel="icon" href="/favicon.ico?v=3" sizes="any" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<!--
+  홈페이지 메일함 @zestedu.co.kr (2026-12-21, 사용자 「매니징 마스터에서 지금까지 만든 이메일 코드 가져와서 zestedu.co.kr에서 이메일 송수신이 가능하도록 붙여 놓자」)
+  - 매니징 메일함 화면(zmng-web managing/MailPage · lib/mailView)을 이 한 파일로 옮겼다. 서버도 같다 — zmng-api 홈페이지 창구 /api/homepage/mail/*(routes/mail mountMailbox).
+    서버가 zestedu.co.kr 메일함·메일만 돌려준다(매니징 /mail 은 zestmng.co.kr 까지 둘 다).
+  - 누가: 매니징마스터 직원 가운데 원장·관리자(서버 me.mayMail). 로그인은 편집 화면과 같은 저장 칸(zest-admin-auth) — 한쪽에서 로그인하면 다른 쪽도 열린다.
+  - 받은 HTML 은 sandbox iframe(스크립트·양식 막음)에 띄운다 — allow-same-origin 은 높이를 재려고만(스크립트가 없어 이 창의 로그인 정보에 손대지 못한다).
+    그 밖의 받은 글(이름 · 제목 · 주소 · 본문 글)은 모두 textContent 로 넣는다(innerHTML 금지 — 이 주소에 로그인 정보가 있다).
+-->
+<style>
+  :root{--ink:#1c1a15;--muted:#6b6558;--line:#e3ddcf;--bg:#f6f3ec;--paper:#fff;--gold:#b99a57;--blue:#2f6fed;--red:#d9480f;--green:#2b8a3e;
+    /* 제스트 스타일 단추 색 — 편집 화면(index.html) · 매니징 managing.css 의 --color-* 와 같은 값 */
+    --z-line:rgba(0,0,0,.12);--z-line2:rgba(0,0,0,.24);--z-text1:#1a1a18;--z-text2:#5f5e5a;--z-bg2:#f6f5f2;--z-bg3:#efeee9;--z-danger:#a32d2d;--z-danger-bg:#fcebeb}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Pretendard,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;-webkit-font-smoothing:antialiased}
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .hidden{display:none!important}
+  svg.i{width:16px;height:16px;flex:none;stroke-width:1.9}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spin{animation:spin .9s linear infinite}
+
+  /* 로그인 · 막힘 */
+  .gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+  .gate-box{width:100%;max-width:420px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:30px 26px;box-shadow:0 20px 50px -30px rgba(0,0,0,.3)}
+  .gate-box .mark{width:48px;height:48px;border-radius:14px;background:#f1ece1;display:grid;place-items:center;color:var(--ink);margin-bottom:14px}
+  .gate-box .mark svg{width:24px;height:24px}
+  .gate-box h1{margin:0 0 8px;font-size:23px;font-weight:800}
+  .gate-box p{margin:0 0 22px;color:var(--muted);line-height:1.6;word-break:keep-all}
+  .gate-box label{display:block;font-weight:600;font-size:13.5px;color:#514c41;margin:0 0 7px}
+  .gate-box input:not([type=checkbox]){width:100%;height:48px;padding:0 14px;border:1px solid #ddd5c3;border-radius:12px;background:#fff;font-size:16px}
+  .gate-box input:not([type=checkbox]):focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 4px rgba(185,154,87,.22)}
+  .gate-box .gap{margin-top:14px}
+  .gate-box .remember{display:flex;gap:9px;align-items:center;font-weight:500;font-size:14.5px;margin:14px 0 20px;color:var(--muted);cursor:pointer}
+  .gate-box .remember input{width:17px;height:17px;margin:0;accent-color:var(--ink)}
+  .gate-box .small{margin:14px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
+  .bigbtn{width:100%;height:50px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:16px}
+  .bigbtn:disabled{background:#b7af9c;border-color:#b7af9c;cursor:default}
+  .bigbtn.line{background:#fff;color:var(--ink);border-color:var(--line);margin-top:8px}
+  .msg{margin-top:12px;font-size:14px;line-height:1.5}
+  .msg:empty{display:none}
+  .msg.err{color:var(--red);background:#fdf0ea;border-radius:10px;padding:10px 12px}
+
+  /* PC: 화면 높이에 맞춘 세 칸 — 칸마다 따로 스크롤(긴 목록을 내려도 읽기 칸이 위로 사라지지 않게) */
+  #appView{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  /* 맨 위 줄 — 편집 화면 topbar 와 같은 꼴 */
+  .topbar{position:relative;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .topbar h1{display:flex;align-items:center;gap:8px;font-size:17px;margin:0 6px 0 0}
+  .topbar h1 svg{width:20px;height:20px;stroke-width:2.2}
+  .topbar h1 small{font-size:13px;font-weight:500;color:var(--muted)}
+  .topbar .who{color:var(--muted);font-size:13px}
+  .topbar .spacer{flex:1}
+  .zb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px 0 10px;border:1px solid var(--z-line);border-radius:3px;background:#fff;color:var(--z-text2);font-size:14px;font-weight:500;line-height:1;white-space:nowrap;text-decoration:none;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+  .zb svg{width:16px;height:16px;flex:none;stroke-width:1.9}
+  .zb.icon{width:36px;padding:0}
+  .zb:active{background:var(--z-bg3)}
+  .zb:focus-visible,.ib:focus-visible{outline:2px solid var(--z-line2);outline-offset:1px}
+  .zb:disabled{opacity:.5;cursor:default}
+  .zb.pri{border-color:var(--blue);background:var(--blue);color:#fff;font-weight:700;padding:0 14px 0 12px}
+  .zb.danger{color:var(--z-danger)}
+  @media (hover:hover){
+    .zb:not(.pri):not(:disabled):hover{background:var(--z-bg2);border-color:var(--z-line2);color:var(--z-text1)}
+    .zb.pri:hover{background:#2459c9;border-color:#2459c9}
+    .ib:hover{background:var(--z-bg3);color:var(--z-text1)}
+  }
+  .ib{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:6px;background:none;color:var(--z-text2);flex:none}
+  .ib:disabled{opacity:.4;cursor:default}
+
+  /* 본문 */
+  .wrap{flex:1;min-height:0;width:100%;max-width:1380px;margin:0 auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+  #notes{display:flex;flex-direction:column;gap:8px}
+  #notes:empty{display:none}
+  .note{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;border:1px solid var(--line);background:var(--paper)}
+  .note svg{flex:none}
+  .note.warn{background:#fff8e6;border-color:#f0dca8;color:#7a5300}
+  .note.err{background:#fdf0ea;border-color:#f4c9b5;color:var(--red)}
+  .grid{flex:1;min-height:0;display:grid;grid-template-columns:200px 360px minmax(0,1fr);gap:12px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;min-width:0}
+
+  /* 왼쪽: 편지함 · 메일함 */
+  .nav{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto}
+  .nav .group{display:flex;flex-direction:column;gap:2px}
+  .nav .cap{padding:6px 12px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+  .chip{display:flex;align-items:center;gap:9px;width:100%;min-width:0;border:0;background:none;border-radius:8px;padding:9px 12px;font-size:14.5px;text-align:left;color:#3c382f}
+  .chip svg{width:16px;height:16px}
+  .chip .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip .n{font-size:12.5px;font-weight:700;color:var(--red)}
+  .chip.folder.on{background:var(--ink);color:#fff}
+  .chip.folder.on .n{color:#fff}
+  .chip.box{padding:7px 12px;font-size:14px;color:var(--muted)}
+  .chip.box.on{background:#e9e3d6;color:var(--ink);font-weight:600}
+  @media (hover:hover){.chip:not(.on):hover{background:#efe9dc}}
+
+  /* 가운데: 목록 */
+  .list{display:flex;flex-direction:column;overflow:hidden}
+  .search{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-bottom:1px solid var(--line);color:var(--muted)}
+  .search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:14.5px;height:28px;color:var(--ink)}
+  .search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none} /* 지우기 단추는 옆에 따로 있다 */
+  .list ul{list-style:none;margin:0;padding:0;flex:1;overflow-y:auto}
+  .list li + li{border-top:1px solid #efe9dc}
+  .row{display:flex;flex-direction:column;gap:3px;width:100%;border:0;background:none;text-align:left;padding:11px 14px}
+  .row.on{background:#f1ece1}
+  @media (hover:hover){.row:not(.on):hover{background:#faf8f3}}
+  .row .l1{display:flex;align-items:center;gap:6px;min-width:0}
+  .row .dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
+  .row .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;color:#3c382f}
+  .row .clip{color:#a39b88}
+  .row .clip svg{width:14px;height:14px}
+  .row .at{font-size:12.5px;color:#a39b88;font-variant-numeric:tabular-nums;flex:none}
+  .row .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#57524a}
+  .row .snip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:#a39b88}
+  .row .snip .bad{color:var(--red)}
+  .row.unread .who{font-weight:700;color:var(--ink)}
+  .row.unread .sub{font-weight:600;color:var(--ink)}
+  .empty{padding:36px 16px;text-align:center;color:#a39b88;font-size:14px}
+  .more{border:0;border-top:1px solid var(--line);background:none;padding:10px;color:var(--muted);font-size:14px}
+  .list .err{margin:0;padding:14px;color:var(--red);font-size:14px}
+
+  /* 오른쪽: 읽기 */
+  .reader{display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+  .reader .blank{flex:1;min-height:50vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#a39b88;font-size:14px}
+  .reader .blank svg{width:32px;height:32px;stroke-width:1.6}
+  .reader h2{margin:0;padding:14px 16px 4px;font-size:17px;line-height:1.4;word-break:break-word}
+  .rbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.96);border-radius:0}
+  .rbar .zb{height:32px;font-size:13.5px}
+  .rbar .back{display:none}
+  .msgcard{padding:14px 16px}
+  .msgcard + .msgcard{border-top:1px solid #efe9dc}
+  .mhead{display:flex;align-items:flex-start;gap:12px;width:100%;border:0;background:none;text-align:left;padding:0}
+  .avatar{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;background:#ebe5d8;color:#514c41}
+  .avatar.out{background:var(--ink);color:#fff}
+  .mhead .mt{flex:1;min-width:0}
+  .mhead .nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
+  .mhead .nm b{font-size:14.5px}
+  .mhead .nm .ad{font-size:12.5px;color:var(--muted);word-break:break-all}
+  .mhead .nm .at{margin-left:auto;font-size:12.5px;color:#a39b88;font-variant-numeric:tabular-nums}
+  .mhead .meta{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);line-height:1.5;word-break:break-all}
+  .mhead .meta.one{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mbody{margin:12px 0 0 46px;display:flex;flex-direction:column;gap:10px}
+  .mbody pre{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:14.5px;line-height:1.7;color:#2b2822}
+  .mbody iframe{width:100%;border:0;display:block;min-height:60px}
+  .alert{display:flex;align-items:flex-start;gap:6px;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5;background:#fdf0ea;color:var(--red)}
+  .alert svg{width:15px;height:15px;margin-top:2px}
+  .alert.wait{background:#f4f1ea;color:var(--muted)}
+  .files{display:flex;flex-wrap:wrap;gap:6px}
+  .file{display:inline-flex;align-items:center;gap:6px;max-width:18rem;height:32px;padding:0 10px;border:1px solid var(--z-line);border-radius:3px;background:#fff;color:var(--z-text2);font-size:13px;text-decoration:none}
+  .file svg{width:14px;height:14px}
+  .file .fn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--z-text1)}
+  .file .fs{color:#a39b88;font-size:12px;flex:none}
+  .file.off{opacity:.7;cursor:default}
+  @media (hover:hover){a.file:hover{background:var(--z-bg2);border-color:var(--z-line2)}}
+
+  /* 쓰기(오른쪽 옆 창) */
+  .drawer{position:fixed;inset:0;z-index:40;display:flex;justify-content:flex-end;background:rgba(20,18,14,.28)}
+  .drawer-box{display:flex;flex-direction:column;width:100%;max-width:620px;height:100%;background:var(--paper);box-shadow:-20px 0 50px -30px rgba(0,0,0,.4)}
+  .dhead{display:flex;align-items:center;gap:8px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .dhead h2{flex:1;margin:0;font-size:17px}
+  .dbody{flex:1;min-height:0;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+  .frow{display:flex;align-items:center;gap:10px;font-size:14px}
+  .frow > span{width:68px;flex:none;color:var(--muted)}
+  .fld{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px;font-size:14.5px}
+  .fld:focus{outline:2px solid rgba(47,111,237,.3);border-color:var(--blue)}
+  textarea.fld{flex:1;min-height:16rem;resize:vertical;line-height:1.65}
+  .check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+  .check input{width:16px;height:16px;margin:0;accent-color:var(--ink)}
+  .att{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .att .pick{display:inline-flex;align-items:center;gap:6px;max-width:16rem;height:30px;padding:0 4px 0 9px;border-radius:6px;background:#f1ece1;font-size:13px}
+  .att .pick .fn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .att .pick .fs{color:#a39b88;font-size:12px}
+  .att .pick .ib{width:24px;height:24px}
+  .att .sum{font-size:12.5px;color:#a39b88}
+  .att .sum.over{color:var(--red)}
+  .dfoot{display:flex;justify-content:center;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+  .dfoot button{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:112px;height:38px;border-radius:8px;font-weight:700;font-size:14.5px;border:1px solid var(--line);background:#fff}
+  .dfoot .go{background:var(--blue);border-color:var(--blue);color:#fff}
+  .dfoot .go:disabled{opacity:.6;cursor:wait}
+  .ferr{margin:0;color:var(--red);font-size:14px}
+
+  /* 메일함 설정 창 */
+  .modal{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:16px;background:rgba(20,18,14,.45)}
+  .modal-box{display:flex;flex-direction:column;width:100%;max-width:640px;max-height:calc(100vh - 32px);background:var(--paper);border-radius:18px;overflow:hidden}
+  .mb-body{flex:1;min-height:0;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:20px;font-size:14px}
+  .mb-body h3{margin:0 0 6px;font-size:15.5px}
+  .mb-body .sub{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.6}
+  .boxrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .boxrow .addr{grid-column:1/-1;font-weight:700;word-break:break-all}
+  .boxrow .newaddr{grid-column:1/-1;display:flex;align-items:center;gap:6px}
+  .boxrow .newaddr span{color:var(--muted);flex:none}
+  .checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .checks li{display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+  .checks .ok,.checks .no{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;margin-top:1px}
+  .checks .ok{background:var(--green)}
+  .checks .no{background:#c9c1ae}
+  .checks small{display:block;color:var(--muted);font-size:12.5px;word-break:break-all}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;max-width:calc(100% - 32px);box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
+  .toast.err{background:var(--red)}
+
+  /* 좁은 화면(1100px 이하) — 편지함은 칩 줄, 목록 ↔ 읽기 한 장씩(매니징 메일함 휴대폰 틀과 같다) */
+  @media (max-width:1100px){
+    #appView{display:block;height:auto}
+    .topbar{position:sticky;top:0}
+    .grid{display:flex;flex-direction:column;gap:10px}
+    .nav{overflow:visible}
+    .reader{overflow:visible}
+    .nav{flex-direction:row;flex-wrap:wrap;gap:6px}
+    .nav .group{flex-direction:row;flex-wrap:wrap;gap:6px}
+    .nav .cap{display:none}
+    .chip{width:auto;background:var(--paper);border:1px solid var(--line);padding:7px 11px}
+    .chip.box{padding:6px 10px}
+    .list{min-height:50vh}
+    .list ul{overflow:visible}
+    .grid:not(.reading) .reader{display:none}
+    .grid.reading .nav,.grid.reading .list{display:none}
+    .rbar .back{display:inline-flex}
+    .rbar{top:var(--top,57px)}
+  }
+  @media (max-width:640px){
+    .topbar{gap:6px;padding:8px 10px}
+    .topbar .who,.topbar .spacer{display:none}
+    .topbar h1{flex:1 0 100%;margin:0}
+    .zb .lbl{display:none}
+    .zb{padding:0 10px}
+    .zb.pri .lbl{display:inline}
+    .wrap{padding:10px 10px 20px}
+    .mbody{margin-left:0}
+    .frow{flex-direction:column;align-items:stretch;gap:4px}
+    .frow > span{width:auto;font-size:13px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. 로그인 — 매니징마스터 아이디·비밀번호(편집 화면과 같은 출입증) -->
+<section class="gate hidden" id="loginView">
+  <div class="gate-box">
+    <div class="mark" data-zi="mail"></div>
+    <h1>메일함 로그인</h1>
+    <p><b>@zestedu.co.kr</b> 메일함이에요. <b>매니징마스터 아이디·비밀번호</b>로 로그인하세요. 원장·관리자 계정만 열려요.</p>
+    <form id="loginForm">
+      <label for="idInput">아이디</label>
+      <input id="idInput" name="username" autocomplete="username" placeholder="매니징마스터 아이디" required />
+      <label for="pwInput" class="gap">비밀번호</label>
+      <input id="pwInput" name="password" type="password" autocomplete="current-password" placeholder="비밀번호" required />
+      <label class="remember"><input type="checkbox" id="rememberInput" checked /> 이 컴퓨터에서 로그인 유지</label>
+      <button class="bigbtn" type="submit" id="loginBtn">로그인</button>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+    <p class="small">홈페이지 편집 화면과 같은 로그인이에요 — 한쪽에서 로그인하면 다른 쪽도 열려요. 공용 컴퓨터에서는 「로그인 유지」를 끄고 쓰세요.</p>
+  </div>
+</section>
+
+<!-- 1-2. 메일함을 못 쓰는 계정(원장·관리자 아님) -->
+<section class="gate hidden" id="denyView">
+  <div class="gate-box">
+    <div class="mark" data-zi="mail"></div>
+    <h1>메일함은 원장·관리자만 써요</h1>
+    <p id="denyText">지금 로그인한 계정으로는 메일함을 열 수 없어요.</p>
+    <a class="bigbtn" href="./" id="denyEdit" style="display:grid;place-items:center;text-decoration:none">홈페이지 편집 화면으로</a>
+    <button class="bigbtn line" type="button" id="denyLogout">다른 계정으로 로그인</button>
+  </div>
+</section>
+
+<!-- 2. 메일함 -->
+<div class="hidden" id="appView">
+  <header class="topbar">
+    <h1><span data-zi="mail"></span>메일함 <small id="domainText">zestedu.co.kr</small></h1>
+    <span class="who" id="whoText"></span>
+    <span class="spacer"></span>
+    <button class="zb icon" type="button" id="refreshBtn" title="새로고침" aria-label="새로고침" data-zi="refresh"></button>
+    <button class="zb icon" type="button" id="settingsBtn" title="메일함 설정" aria-label="메일함 설정" data-zi="settings"></button>
+    <a class="zb" href="./" id="editLink" data-zi="home"><span class="lbl">홈페이지 편집</span></a>
+    <button class="zb" type="button" id="logoutBtn" data-zi="logout"><span class="lbl">로그아웃</span></button>
+    <button class="zb pri" type="button" id="composeBtn" data-zi="compose"><span class="lbl">새 메일</span></button>
+  </header>
+  <main class="wrap">
+    <div id="notes"></div>
+    <div class="grid" id="grid">
+      <nav class="nav" id="nav" aria-label="편지함 · 메일함"></nav>
+      <section class="card list" aria-label="메일 목록">
+        <div class="search">
+          <span data-zi="search"></span>
+          <input id="searchInput" type="search" placeholder="제목 · 보낸 사람 · 받는 사람" aria-label="메일 찾기" />
+          <button type="button" class="ib hidden" id="searchClear" aria-label="찾기 지우기" data-zi="x"></button>
+        </div>
+        <p class="err hidden" id="listErr"></p>
+        <ul id="listUl"></ul>
+        <button type="button" class="more hidden" id="moreBtn">더 보기</button>
+      </section>
+      <section class="card reader" id="reader" aria-label="메일 읽기"></section>
+    </div>
+  </main>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+(function(){
+  'use strict';
+  // 편집 화면(index.html)과 같은 로그인 저장 칸 · 같은 서버 주소 규칙(?api= 는 내 컴퓨터에서만 — 남이 보낸 링크로 비밀번호가 다른 서버로 가지 않게).
+  var AUTH_KEY='zest-admin-auth', TOKEN_KEY='zest-admin-token';
+  var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var API_PARAM=LOCAL?new URLSearchParams(location.search).get('api'):null;
+  var ZAPI=API_PARAM||'https://zmng-api.up.railway.app/api/homepage';
+  var POLL_MS=60000, ATTACH_MAX=25*1024*1024;
+  var FOLDERS=[['in','받은편지함','inbox'],['out','보낸편지함','send'],['trash','휴지통','del']];
+  var $=function(id){return document.getElementById(id);};
+
+  // ---------- 아이콘 = lucide 선 아이콘(편집 화면 ZICON 과 같은 판) ----------
+  var ZICON={
+    mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    mailOpen:'<path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/>',
+    inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+    send:'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+    del:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    compose:'<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>',
+    reply:'<polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+    replyAll:'<polyline points="7 17 2 12 7 7"/><polyline points="12 17 7 12 12 7"/><path d="M22 18v-2a4 4 0 0 0-4-4H7"/>',
+    restore:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    clip:'<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
+    search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+    alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    loader:'<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+    logout:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+    home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+  };
+  function svg(name,cls){return '<svg class="i'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ZICON[name]+'</svg>';}
+  // 아이콘 넣기 — 그림은 위 표의 고정 글뿐이라 innerHTML 로 넣는다(받은 글은 절대 여기로 오지 않는다).
+  function icon(name,cls){var s=document.createElement('span');s.style.display='contents';s.innerHTML=svg(name,cls);return s.firstChild;}
+  [].forEach.call(document.querySelectorAll('[data-zi]'),function(k){if(ZICON[k.getAttribute('data-zi')])k.insertAdjacentHTML('afterbegin',svg(k.getAttribute('data-zi')));});
+
+  // 화면 조각 만들기 — 글은 늘 textContent(text:) 로.
+  function el(tag,attrs,kids){
+    var n=document.createElement(tag);
+    Object.keys(attrs||{}).forEach(function(k){
+      var v=attrs[k];
+      if(v==null||v===false)return;
+      if(k==='text')n.textContent=v;
+      else if(k==='on')Object.keys(v).forEach(function(ev){n.addEventListener(ev,v[ev]);});
+      else if(k==='cls')n.className=v;
+      else n.setAttribute(k,v===true?'':v);
+    });
+    (kids||[]).forEach(function(c){if(c!=null&&c!==false)n.appendChild(typeof c==='string'?document.createTextNode(c):c);});
+    return n;
+  }
+
+  // ---------- 글 · 시각 (매니징 lib/mailView 와 같은 규칙) ----------
+  function addrLabel(a){return a?(a.name||a.address):'';}
+  function peerLabel(m){
+    if(m.direction==='in')return m.fromName||m.fromAddr||'(보낸 사람 없음)';
+    var names=(m.to||[]).map(addrLabel).filter(Boolean);
+    if(!names.length)return '(받는 사람 없음)';
+    return names.length>2?names.slice(0,2).join(', ')+' 외 '+(names.length-2):names.join(', ');
+  }
+  var seoulFmt=null;
+  function seoulParts(iso){
+    var d=new Date(iso);if(isNaN(d.getTime()))return null;
+    if(!seoulFmt)seoulFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    var p=seoulFmt.formatToParts(d),g=function(t){var x=p.filter(function(q){return q.type===t;})[0];return x?x.value:'';};
+    return {y:g('year'),m:g('month'),d:g('day'),hh:g('hour'),mm:g('minute')};
+  }
+  // 목록 시각 — 오늘이면 「14:05」, 올해면 「12/20」, 아니면 「25/12/20」(서울 시각).
+  function listTimeLabel(iso){
+    var a=seoulParts(iso),b=seoulParts(new Date().toISOString());
+    if(!a||!b)return '';
+    if(a.y===b.y&&a.m===b.m&&a.d===b.d)return a.hh+':'+a.mm;
+    if(a.y===b.y)return Number(a.m)+'/'+Number(a.d);
+    return a.y.slice(2)+'/'+Number(a.m)+'/'+Number(a.d);
+  }
+  function fullTimeLabel(iso){var a=seoulParts(iso);return a?a.y+'. '+Number(a.m)+'. '+Number(a.d)+'. '+a.hh+':'+a.mm:'';}
+  function fileSizeLabel(n){return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';}
+  function replySubjectOf(s){s=String(s||'').trim();return /^re\s*:/i.test(s)?s:'Re: '+(s||'(제목 없음)');}
+  // 답장 받는 사람 — 받은 메일은 답장 주소(없으면 보낸 사람), 보낸 메일은 그때 받는 사람. 전체답장이면 받는·참조에서 우리 메일함을 뺀 나머지를 참조로.
+  function replyRecipients(m,all){
+    var own=function(a){return String(a||'').toLowerCase()===String(m.box||'').toLowerCase();};
+    var toList=m.direction==='in'?((m.replyTo&&m.replyTo.length)?m.replyTo:[{address:m.fromAddr,name:m.fromName}]):(m.to||[]);
+    var ccList=all?[].concat(m.direction==='in'?(m.to||[]):[],m.cc||[]).filter(function(a){return !own(a.address)&&!toList.some(function(t){return t.address===a.address;});}):[];
+    var fmt=function(list){
+      var out=[];
+      list.forEach(function(a){if(a.address&&!own(a.address)&&out.indexOf(a.address)<0)out.push(a.address);});
+      return out.join(', ');
+    };
+    return {to:fmt(toList),cc:fmt(ccList)};
+  }
+  // 받는 사람 칸 글 → 틀린 꼴(쉼표·세미콜론·줄바꿈으로 나눠 「이름 <주소>」·주소만 허용).
+  function badAddresses(text){
+    return String(text||'').split(/[,;\n]/).map(function(s){return s.trim();}).filter(Boolean).filter(function(s){
+      var m=/<\s*([^<>\s]+)\s*>\s*$/.exec(s),a=(m?m[1]:s).trim();
+      return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a);
+    });
+  }
+  function newClientKey(){var a=new Uint8Array(12);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
+  // 받은 HTML 을 띄울 iframe 문서 — 스크립트는 sandbox 가 막고, 여기서는 링크를 새 창으로 · 리퍼러 없음 · 글꼴·여백만.
+  function mailSrcDoc(html){
+    return '<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><meta name="referrer" content="no-referrer">'+
+      '<style>html,body{margin:0;padding:0;background:#fff}body{font:14.5px/1.65 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#1c1a15;word-break:break-word;overflow-wrap:anywhere}img{max-width:100%;height:auto}table{max-width:100%}blockquote{margin:0 0 0 .8ex;border-left:1px solid #d6cfbf;padding-left:1ex;color:#57524a}pre{white-space:pre-wrap}</style>'+
+      '</head><body>'+html+'</body></html>';
+  }
+  function fileToBase64(file){
+    return new Promise(function(resolve,reject){
+      var r=new FileReader();
+      r.onload=function(){resolve(String(r.result||'').replace(/^data:[^,]*,/,''));};
+      r.onerror=function(){reject(r.error||new Error('파일을 읽지 못했어요.'));};
+      r.readAsDataURL(file);
+    });
+  }
+  function safeUrl(u){return /^https:\/\//i.test(String(u||''))?String(u):'';}
+
+  // ---------- 로그인 저장 칸(편집 화면과 같다) ----------
+  var token='', me=null;
+  function saveAuth(t,keep){
+    try{
+      localStorage.removeItem(AUTH_KEY);sessionStorage.removeItem(AUTH_KEY);localStorage.removeItem(TOKEN_KEY);
+      (keep?localStorage:sessionStorage).setItem(AUTH_KEY,JSON.stringify({mode:'zmng',token:t}));
+    }catch(e){}
+  }
+  function clearAuth(){try{localStorage.removeItem(AUTH_KEY);sessionStorage.removeItem(AUTH_KEY);localStorage.removeItem(TOKEN_KEY);}catch(e){}}
+  function readAuth(){
+    try{
+      var raw=sessionStorage.getItem(AUTH_KEY)||localStorage.getItem(AUTH_KEY);
+      if(raw){var a=JSON.parse(raw);if(a&&a.token&&a.mode==='zmng')return a.token;}
+    }catch(e){}
+    return '';
+  }
+
+  // ---------- 서버 부르기 ----------
+  function zapi(path,opt){
+    opt=opt||{};
+    var headers={'Accept':'application/json'};
+    if(opt.body!==undefined)headers['Content-Type']='application/json';
+    if(opt.auth!==false&&token)headers['Authorization']='Bearer '+token;
+    return fetch(ZAPI+path,{method:opt.method||'GET',headers:headers,body:opt.body!==undefined?JSON.stringify(opt.body):undefined,cache:'no-store'}).then(function(r){
+      return r.text().then(function(t){
+        var j=null;try{j=t?JSON.parse(t):null;}catch(_){}
+        if(!r.ok){
+          var msg=(j&&(j.error||j.message))||(r.status===404?'서버가 아직 메일함을 몰라요(배포 중). 잠시 뒤 다시 해 주세요.':'서버 오류('+r.status+')');
+          var e=new Error(msg);e.status=r.status;e.code=j&&j.code;
+          if(r.status===401&&opt.auth!==false)sessionEnded(msg);
+          throw e;
+        }
+        return j;
+      });
+    },function(){var e=new Error('매니징 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.');e.status=0;throw e;});
+  }
+  var mail=function(path,opt){return zapi('/mail'+path,opt);};
+
+  // ---------- 화면 고르기 ----------
+  function showView(id){['loginView','denyView','appView'].forEach(function(v){$(v).classList.toggle('hidden',v!==id);});}
+  var ended=false;
+  function sessionEnded(msg){
+    if(ended)return;ended=true;
+    stopPolling();clearAuth();token='';me=null;
+    closeCompose(true);closeSettings();
+    showView('loginView');
+    $('loginMsg').className='msg err';$('loginMsg').textContent=msg||'로그인이 만료됐어요. 다시 로그인해 주세요.';
+  }
+  function enter(t,who,keep){
+    token=t;me=who;ended=false;
+    if(keep!=null)saveAuth(t,keep);
+    if(!who.mayMail){
+      $('denyText').textContent=(who.name?who.name+' 님 계정은 ':'이 계정은 ')+'메일함을 열 수 없어요. 메일함은 매니징마스터 원장·관리자 계정만 써요.';
+      showView('denyView');return;
+    }
+    $('whoText').textContent=who.name+' 님';
+    showView('appView');
+    syncTop();
+    startApp();
+  }
+  $('loginForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var btn=$('loginBtn'),msg=$('loginMsg');
+    btn.disabled=true;msg.className='msg';msg.textContent='확인 중…';
+    zapi('/auth/login',{method:'POST',auth:false,body:{loginId:$('idInput').value.trim(),password:$('pwInput').value}}).then(function(d){
+      $('pwInput').value='';msg.textContent='';
+      enter(d.token,d.me,$('rememberInput').checked);
+    },function(err){msg.className='msg err';msg.textContent=err.message;}).then(function(){btn.disabled=false;});
+  });
+  function logout(){clearAuth();location.replace(location.pathname+location.search);}
+  $('denyLogout').addEventListener('click',logout);
+  $('logoutBtn').addEventListener('click',function(){
+    if(compose&&isComposeDirty()&&!confirm('쓰던 메일이 사라져요. 로그아웃할까요?'))return;
+    logout();
+  });
+  // 내 컴퓨터에서 ?api= 로 연 경우 편집 화면 링크에도 붙여 같은 서버로.
+  if(API_PARAM){var q='?api='+encodeURIComponent(API_PARAM);$('editLink').href='./'+q;$('denyEdit').href='./'+q;}
+
+  // ---------- 메일함 상태 ----------
+  var S={status:null,statusErr:'',box:'',folder:'in',q:'',items:[],hasMore:false,loading:false,listErr:'',openId:null,detail:null,detailErr:'',expanded:{}};
+  var listSeq=0,detailSeq=0,pollTimer=null,started=false;
+
+  function startApp(){
+    if(!started){
+      started=true;
+      $('refreshBtn').addEventListener('click',refreshAll);
+      $('settingsBtn').addEventListener('click',openSettings);
+      $('composeBtn').addEventListener('click',function(){startCompose();});
+      $('moreBtn').addEventListener('click',function(){loadList(true);});
+      var st=null;
+      $('searchInput').addEventListener('input',function(){
+        $('searchClear').classList.toggle('hidden',!this.value);
+        clearTimeout(st);var v=this.value;
+        // 치다 멈추면(0.35초) 찾는다.
+        st=setTimeout(function(){var q=v.trim();if(q!==S.q){S.q=q;closeReader();loadList(false);}},350);
+      });
+      $('searchClear').addEventListener('click',function(){$('searchInput').value='';$('searchClear').classList.add('hidden');if(S.q){S.q='';loadList(false);}$('searchInput').focus();});
+      document.addEventListener('visibilitychange',tick);
+      window.addEventListener('keydown',function(e){
+        if(e.key!=='Escape')return;
+        if(!$('settingsModal')&&!compose&&S.openId!=null&&narrow())closeReader();
+      });
+    }
+    renderNav();renderList();renderReader();
+    loadStatus();loadList(false);
+    stopPolling();pollTimer=setInterval(tick,POLL_MS);
+  }
+  function stopPolling(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}}
+  // 1분마다 · 창으로 돌아올 때 새 메일 확인(보이는 때만).
+  function tick(){if(document.visibilityState!=='visible'||!token||ended)return;loadStatus();loadList(false,true);}
+  function narrow(){return window.matchMedia('(max-width:1100px)').matches;}
+
+  function loadStatus(){
+    return mail('/status').then(function(d){S.status=d;S.statusErr='';renderAfterStatus();},function(err){if(err.status===401)return;S.statusErr=err.message;renderNotes();});
+  }
+  function renderAfterStatus(){
+    var cfg=S.status&&S.status.config;
+    $('domainText').textContent=(cfg&&cfg.domain)||'zestedu.co.kr';
+    renderNotes();renderNav();
+    var n=unreadAll();
+    document.title=(n?'('+n+') ':'')+'메일함 · 제스트에듀';
+  }
+  function boxes(){return (S.status&&S.status.boxes)||[];}
+  function others(){return (S.status&&S.status.others)||[];}
+  function unreadAll(){return boxes().concat(others()).reduce(function(n,b){return n+(b.unread||0);},0);}
+  function domain(){return (S.status&&S.status.config&&S.status.config.domain)||'zestedu.co.kr';}
+
+  function renderNotes(){
+    var box=$('notes');box.textContent='';
+    if(S.statusErr)box.appendChild(el('p',{cls:'note err'},[icon('alert'),S.statusErr]));
+    var cfg=S.status&&S.status.config;
+    if(cfg){
+      var missing=[!cfg.send&&'보내기 열쇠',!cfg.webhook&&'받기 웹훅',!cfg.files&&'첨부 저장소'].filter(Boolean);
+      if(missing.length)box.appendChild(el('button',{type:'button',cls:'note warn',on:{click:openSettings}},[icon('alert'),'서버 설정이 아직 남았어요: '+missing.join(' · ')+' — 누르면 자세히']));
+      if(!boxes().length)box.appendChild(el('button',{type:'button',cls:'note',on:{click:openSettings}},['아직 메일함이 없어요. ',el('b',{text:'메일함 설정'}),'에서 보낼 주소(예: contact@'+domain()+')와 보내는 이름을 정해 주세요.']));
+    }
+  }
+
+  function renderNav(){
+    var nav=$('nav');nav.textContent='';
+    var g1=el('div',{cls:'group'});
+    var un=unreadAll();
+    FOLDERS.forEach(function(f){
+      g1.appendChild(el('button',{type:'button',cls:'chip folder'+(S.folder===f[0]?' on':''),'aria-pressed':S.folder===f[0]?'true':'false',on:{click:function(){
+        if(S.folder===f[0]&&S.openId==null)return;
+        S.folder=f[0];closeReader();renderNav();loadList(false);
+      }}},[icon(f[2]),el('span',{cls:'t',text:f[1]}),f[0]==='in'&&un?el('span',{cls:'n',text:String(un)}):null]));
+    });
+    nav.appendChild(g1);
+    var g2=el('div',{cls:'group'},[el('p',{cls:'cap',text:'메일함'})]);
+    var chip=function(label,sub,unread,addr){
+      return el('button',{type:'button',cls:'chip box'+(S.box===addr?' on':''),title:sub||null,'aria-pressed':S.box===addr?'true':'false',on:{click:function(){
+        if(S.box===addr)return;
+        S.box=addr;closeReader();renderNav();loadList(false);
+      }}},[el('span',{cls:'t',text:label}),unread?el('span',{cls:'n',text:String(unread)}):null]);
+    };
+    g2.appendChild(chip('전체','',0,''));
+    boxes().forEach(function(b){g2.appendChild(chip(b.displayName||b.address,b.address,b.unread,b.address));});
+    others().forEach(function(b){g2.appendChild(chip(b.address,'등록 안 된 주소',b.unread,b.address));});
+    nav.appendChild(g2);
+  }
+
+  // ---------- 목록 ----------
+  function loadList(more,quiet){
+    var seq=++listSeq;
+    S.loading=true;if(!quiet)setSpinning(true);
+    var q=new URLSearchParams({folder:S.folder,limit:'50'});
+    if(S.box)q.set('box',S.box);
+    if(S.q)q.set('q',S.q);
+    if(more&&S.items.length)q.set('before',String(S.items[S.items.length-1].id));
+    return mail('/messages?'+q.toString()).then(function(d){
+      if(seq!==listSeq)return;
+      S.listErr='';
+      S.items=more?S.items.concat(d.items||[]):(d.items||[]);
+      S.hasMore=!!d.hasMore;
+    },function(err){if(seq!==listSeq)return;S.listErr=err.status===401?'':err.message;}).then(function(){
+      if(seq!==listSeq)return;
+      S.loading=false;setSpinning(false);renderList();
+    });
+  }
+  function setSpinning(on){var s=$('refreshBtn').querySelector('svg');if(s)s.classList.toggle('spin',!!on);}
+  function renderList(){
+    var ul=$('listUl');ul.textContent='';
+    $('listErr').textContent=S.listErr;$('listErr').classList.toggle('hidden',!S.listErr);
+    var many=boxes().length+others().length>1;
+    S.items.forEach(function(m){
+      var unread=!m.read;
+      var out=S.folder==='out'||m.direction==='out';
+      var files=(m.attachments||[]).some(function(a){return !a.inline;});
+      var tail=[!S.box&&many?m.box:'',m.snippet||''].filter(Boolean).join(' · ');
+      var snip=el('span',{cls:'snip'},[
+        m.status==='failed'?el('span',{cls:'bad',text:(m.direction==='out'?'보내지 못함':'불러오지 못함')+(tail?' · ':'')}):null,
+        tail
+      ]);
+      ul.appendChild(el('li',{},[el('button',{type:'button',cls:'row'+(unread?' unread':'')+(S.openId===m.id?' on':''),on:{click:function(){openMessage(m.id);}}},[
+        el('span',{cls:'l1'},[
+          unread?el('span',{cls:'dot','aria-label':'안 읽음'}):null,
+          el('span',{cls:'who',text:out?'받는 사람: '+peerLabel(m):peerLabel(m)}),
+          files?el('span',{cls:'clip','aria-label':'첨부 있음'},[icon('clip')]):null,
+          el('span',{cls:'at',text:listTimeLabel(m.createdAt)})
+        ]),
+        el('span',{cls:'sub',text:m.status==='pending'?'(불러오는 중)':(m.subject||'(제목 없음)')}),
+        snip
+      ])]));
+    });
+    if(!S.items.length&&!S.loading&&!S.listErr){
+      ul.appendChild(el('li',{cls:'empty',text:S.q?'찾은 메일이 없어요.':S.folder==='trash'?'휴지통이 비었어요.':'메일이 없어요.'}));
+    }
+    if(!S.items.length&&S.loading)ul.appendChild(el('li',{cls:'empty',text:'불러오는 중…'}));
+    $('moreBtn').classList.toggle('hidden',!S.hasMore);
+    $('moreBtn').disabled=S.loading;
+  }
+
+  // ---------- 읽기 ----------
+  function openMessage(id){
+    var seq=++detailSeq;
+    S.openId=id;S.detailErr='';
+    if(!S.detail||S.detail.message.id!==id)S.detail=null;
+    $('grid').classList.add('reading');
+    renderList();renderReader();
+    if(narrow())window.scrollTo(0,0);else $('reader').scrollTop=0;
+    return mail('/messages/'+id).then(function(d){
+      if(seq!==detailSeq)return;
+      var keep=S.detail&&S.detail.message.id===d.message.id;
+      var before=keep?S.detail.thread.map(function(m){return m.id;}):[];
+      S.detail=d;
+      // 같은 대화를 다시 읽었으면(보낸 뒤 · 새로고침) 새로 붙은 메일만 펼친다.
+      if(keep)d.thread.forEach(function(m){if(before.indexOf(m.id)<0)S.expanded[m.id]=true;});
+      else{
+        // 연 메일과 대화 마지막 메일을 펼친다.
+        S.expanded={};S.expanded[d.message.id]=true;
+        var last=d.thread[d.thread.length-1];if(last)S.expanded[last.id]=true;
+      }
+      // 대화를 읽음으로 — 목록 굵은 글자 · 안 읽은 수를 바로 맞춘다.
+      S.items.forEach(function(m){if(m.threadKey===d.message.threadKey)m.read=true;});
+      renderList();renderReader();loadStatus();
+    },function(err){if(seq!==detailSeq)return;S.detailErr=err.message;renderReader();});
+  }
+  function closeReader(){
+    detailSeq++;S.openId=null;S.detail=null;S.detailErr='';
+    $('grid').classList.remove('reading');
+    renderReader();renderList();
+  }
+  function renderReader(){
+    var r=$('reader');r.textContent='';
+    if(S.openId==null){r.appendChild(el('div',{cls:'blank'},[icon('mailOpen'),'메일을 고르세요']));return;}
+    var backBtn=el('button',{type:'button',cls:'zb back',on:{click:closeReader}},[icon('back'),el('span',{text:'목록'})]);
+    if(S.detailErr){
+      r.appendChild(el('div',{cls:'rbar'},[backBtn]));
+      r.appendChild(el('p',{cls:'alert',style:'margin:14px'},[icon('alert'),S.detailErr]));
+      return;
+    }
+    if(!S.detail){
+      r.appendChild(el('div',{cls:'rbar'},[backBtn]));
+      r.appendChild(el('p',{cls:'alert wait',style:'margin:14px'},[icon('loader','spin'),'여는 중…']));
+      return;
+    }
+    var opened=S.detail.message,thread=S.detail.thread||[];
+    var last=thread[thread.length-1]||opened;
+    var replyBase=thread.slice().reverse().filter(function(m){return m.direction==='in';})[0]||last;
+    r.appendChild(el('h2',{text:opened.subject||'(제목 없음)'}));
+    var bar=el('div',{cls:'rbar'},[backBtn]);
+    if(!opened.deleted){
+      bar.appendChild(el('button',{type:'button',cls:'zb',on:{click:function(){startCompose({m:replyBase,all:false});}}},[icon('reply'),el('span',{text:'답장'})]));
+      bar.appendChild(el('button',{type:'button',cls:'zb',on:{click:function(){startCompose({m:replyBase,all:true});}}},[icon('replyAll'),el('span',{text:'전체답장'})]));
+      if(opened.direction==='in')bar.appendChild(el('button',{type:'button',cls:'zb icon',title:'안 읽음으로','aria-label':'안 읽음으로',on:{click:function(){act('unread',opened);}}},[icon('mail')]));
+      bar.appendChild(el('button',{type:'button',cls:'zb icon',title:'휴지통으로','aria-label':'휴지통으로',on:{click:function(){act('trash',opened);}}},[icon('del')]));
+    }else{
+      bar.appendChild(el('button',{type:'button',cls:'zb',on:{click:function(){act('restore',opened);}}},[icon('restore'),el('span',{text:'되살리기'})]));
+    }
+    r.appendChild(bar);
+    var list=el('div',{});
+    thread.forEach(function(m){list.appendChild(messageCard(m));});
+    r.appendChild(list);
+  }
+  function messageCard(m){
+    var open=!!S.expanded[m.id];
+    var who=m.direction==='in'?{name:m.fromName,address:m.fromAddr}:{name:m.fromName||m.box,address:m.box};
+    var head=el('button',{type:'button',cls:'mhead','aria-expanded':open?'true':'false',on:{click:function(){S.expanded[m.id]=!S.expanded[m.id];renderReader();}}},[
+      el('span',{cls:'avatar'+(m.direction==='out'?' out':''),'aria-hidden':'true',text:(who.name||who.address||'?').slice(0,1).toUpperCase()}),
+      el('span',{cls:'mt'},[
+        el('span',{cls:'nm'},[
+          el('b',{text:who.name||who.address}),
+          who.name?el('span',{cls:'ad',text:'<'+who.address+'>'}):null,
+          el('span',{cls:'at',text:fullTimeLabel(m.createdAt)})
+        ]),
+        open
+          ?el('span',{cls:'meta',text:'받는 사람: '+((m.to||[]).map(function(a){return a.name?a.name+' <'+a.address+'>':a.address;}).join(', ')||'-')+
+              ((m.cc||[]).length?' · 참조: '+m.cc.map(addrLabel).join(', '):'')+
+              (m.direction==='out'&&m.sentBy?' · 보낸 계정: '+m.sentBy:'')})
+          :el('span',{cls:'meta one',text:m.snippet||''})
+      ])
+    ]);
+    var card=el('article',{cls:'msgcard'},[head]);
+    if(!open)return card;
+    var body=el('div',{cls:'mbody'});
+    if(m.authWarning)body.appendChild(el('p',{cls:'alert'},[icon('alert'),'보낸 사람 확인(SPF·DKIM·DMARC)에 실패한 메일이에요. 링크·첨부를 열기 전에 보낸 사람을 다시 확인하세요.']));
+    if(m.status==='failed')body.appendChild(el('p',{cls:'alert'},[icon('alert'),(m.direction==='out'?'보내지 못했어요':'메일을 불러오지 못했어요')+': '+(m.error||'알 수 없는 오류')]));
+    if(m.status==='pending')body.appendChild(el('p',{cls:'alert wait'},[icon('loader','spin'),'본문을 불러오는 중이에요. 잠시 뒤 새로고침하세요.']));
+    if(m.html)body.appendChild(mailFrame(m.html));
+    else body.appendChild(el('pre',{text:m.text||''}));
+    var files=(m.attachments||[]).filter(function(a){return !a.inline||!a.stored;});
+    if(files.length){
+      var fl=el('div',{cls:'files'});
+      files.forEach(function(a){
+        var url=safeUrl(a.url);
+        var kids=[icon('clip'),el('span',{cls:'fn',text:a.filename}),el('span',{cls:'fs',text:url||!a.note?fileSizeLabel(a.size):'저장 안 됨'})];
+        fl.appendChild(url?el('a',{cls:'file',href:url,target:'_blank',rel:'noopener noreferrer',title:a.filename},kids):el('span',{cls:'file off',title:a.note||a.filename},kids));
+      });
+      body.appendChild(fl);
+    }
+    card.appendChild(body);
+    return card;
+  }
+  // 받은 HTML — sandbox iframe(스크립트·양식 없음), 높이는 안의 문서에 맞춘다(그림이 늦게 떠도 따라간다).
+  function mailFrame(html){
+    var f=el('iframe',{title:'메일 본문',sandbox:'allow-same-origin allow-popups allow-popups-to-escape-sandbox',referrerpolicy:'no-referrer'});
+    f.style.height='120px';
+    f.addEventListener('load',function(){
+      var measure=function(){var d=f.contentDocument;if(d&&d.documentElement)f.style.height=Math.min(Math.max(d.documentElement.scrollHeight,60),20000)+'px';};
+      measure();
+      try{if(window.ResizeObserver&&f.contentDocument&&f.contentDocument.body)new ResizeObserver(measure).observe(f.contentDocument.body);}catch(e){}
+    });
+    f.srcdoc=mailSrcDoc(html);
+    return f;
+  }
+
+  function act(kind,m){
+    var p=kind==='trash'?mail('/messages/'+m.id,{method:'DELETE'}):kind==='restore'?mail('/messages/'+m.id+'/restore',{method:'POST'}):mail('/messages/'+m.id+'/read',{method:'POST',body:{read:false}});
+    p.then(function(){
+      toast(kind==='trash'?'휴지통으로 옮겼어요.':kind==='restore'?'되살렸어요.':'안 읽음으로 표시했어요.');
+      closeReader();loadStatus();loadList(false);
+    },function(err){if(err.status!==401)toast(err.message,'err');});
+  }
+  function refreshAll(){loadStatus();loadList(false);if(S.openId!=null)openMessage(S.openId);}
+
+  // ---------- 쓰기 ----------
+  var compose=null;
+  function isComposeDirty(){return compose&&(compose.to.trim()||compose.subject.trim()||compose.body.trim()||compose.files.length)&&!compose.sent;}
+  function startCompose(base){
+    if(!boxes().length){openSettings();return;}
+    if(compose){$('composeView')&&$('composeView').querySelector('textarea').focus();return;}
+    var first=boxes()[0].address;
+    if(!base){
+      compose={box:(S.box&&boxes().some(function(b){return b.address===S.box;}))?S.box:first,to:'',cc:'',subject:'',body:'',quote:true,clientKey:newClientKey(),files:[]};
+    }else{
+      var rr=replyRecipients(base.m,base.all);
+      compose={box:boxes().some(function(b){return b.address===base.m.box;})?base.m.box:first,to:rr.to,cc:rr.cc,subject:replySubjectOf(base.m.subject),body:'',replyToId:base.m.id,quote:true,clientKey:newClientKey(),files:[]};
+    }
+    renderCompose();
+  }
+  function closeCompose(force){
+    if(!compose)return;
+    if(!force&&isComposeDirty()&&!confirm('쓰던 메일을 버릴까요?'))return;
+    compose=null;
+    var v=$('composeView');if(v)v.remove();
+  }
+  function renderCompose(){
+    var old=$('composeView');if(old)old.remove();
+    var c=compose;
+    var errP=el('p',{cls:'ferr hidden'});
+    var setErr=function(t){errP.textContent=t||'';errP.classList.toggle('hidden',!t);};
+    var sel=el('select',{cls:'fld',on:{change:function(){c.box=this.value;}}});
+    boxes().forEach(function(b){var o=el('option',{value:b.address,text:b.displayName?b.displayName+' <'+b.address+'>':b.address});if(b.address===c.box)o.selected=true;sel.appendChild(o);});
+    var input=function(key,ph){var i=el('input',{cls:'fld',type:'text',placeholder:ph||null,on:{input:function(){c[key]=this.value;}}});i.value=c[key];return i;};
+    var toIn=input('to','a@example.com, 홍길동 <b@example.com>');
+    var ta=el('textarea',{cls:'fld',placeholder:'내용',on:{input:function(){c.body=this.value;}}});ta.value=c.body;
+    var att=el('div',{cls:'att'});
+    var fileIn=el('input',{type:'file',multiple:true,cls:'hidden',on:{change:function(){
+      var picked=[].slice.call(this.files||[]);this.value='';
+      if(picked.length){c.files=c.files.concat(picked).slice(0,20);paintFiles();}
+    }}});
+    function paintFiles(){
+      att.textContent='';
+      att.appendChild(el('button',{type:'button',cls:'zb',on:{click:function(){fileIn.click();}}},[icon('plus'),el('span',{text:'첨부'})]));
+      att.appendChild(fileIn);
+      var total=0;
+      c.files.forEach(function(f,i){
+        total+=f.size;
+        att.appendChild(el('span',{cls:'pick'},[icon('clip'),el('span',{cls:'fn',text:f.name}),el('span',{cls:'fs',text:fileSizeLabel(f.size)}),
+          el('button',{type:'button',cls:'ib','aria-label':f.name+' 빼기',on:{click:function(){c.files.splice(i,1);paintFiles();}}},[icon('x')])]));
+      });
+      if(c.files.length)att.appendChild(el('span',{cls:'sum'+(total>ATTACH_MAX?' over':''),text:'합계 '+fileSizeLabel(total)+' / 25MB'}));
+    }
+    paintFiles();
+    var goBtn=el('button',{type:'button',cls:'go'},[icon('send'),el('span',{text:'보내기'})]);
+    goBtn.addEventListener('click',function(){
+      setErr('');
+      var bad=badAddresses(c.to).concat(badAddresses(c.cc));
+      if(!c.to.trim())return setErr('받는 사람을 적어 주세요.');
+      if(bad.length)return setErr('주소를 다시 봐 주세요: '+bad.slice(0,3).join(', '));
+      var total=c.files.reduce(function(n,f){return n+f.size;},0);
+      if(total>ATTACH_MAX)return setErr('첨부는 모두 합쳐 25MB 까지예요.');
+      if(!c.subject.trim()&&!confirm('제목 없이 보낼까요?'))return;
+      goBtn.disabled=true;goBtn.firstChild.classList.add('spin');
+      Promise.all(c.files.map(function(f){return fileToBase64(f).then(function(data){return {filename:f.name,contentType:f.type||'application/octet-stream',data:data};});})).then(function(files){
+        var body={box:c.box,to:c.to,cc:c.cc,subject:c.subject,body:c.body,quote:c.quote,clientKey:c.clientKey,files:files};
+        if(c.replyToId)body.replyToId=c.replyToId;
+        return mail('/send',{method:'POST',body:body});
+      },function(){throw new Error('첨부 파일을 읽지 못했어요.');}).then(function(r){
+        if(!r.ok){setErr('보내지 못했어요: '+(r.error||'알 수 없는 오류'));return;}
+        c.sent=true;closeCompose(true);toast('보냈어요.');
+        loadList(false);if(S.openId!=null)openMessage(S.openId);
+      },function(err){if(err.status!==401)setErr(err.message);}).then(function(){
+        if(goBtn.isConnected){goBtn.disabled=false;goBtn.firstChild.classList.remove('spin');}
+      });
+    });
+    var rows=[
+      el('label',{cls:'frow'},[el('span',{text:'보내는'}),sel]),
+      el('label',{cls:'frow'},[el('span',{text:'받는 사람'}),toIn]),
+      el('label',{cls:'frow'},[el('span',{text:'참조'}),input('cc')]),
+      el('label',{cls:'frow'},[el('span',{text:'제목'}),input('subject')]),
+      ta
+    ];
+    if(c.replyToId){
+      var qc=el('input',{type:'checkbox',on:{change:function(){c.quote=this.checked;}}});qc.checked=c.quote;
+      rows.push(el('label',{cls:'check'},[qc,'원문을 아래에 붙여 보내기']));
+    }
+    rows.push(att,errP);
+    var view=el('div',{cls:'drawer',id:'composeView',role:'dialog','aria-modal':'true','aria-label':c.replyToId?'답장 쓰기':'새 메일 쓰기',on:{mousedown:function(e){if(e.target===view)closeCompose();}}},[
+      el('div',{cls:'drawer-box'},[
+        el('div',{cls:'dhead'},[el('h2',{text:c.replyToId?'답장':'새 메일'}),el('button',{type:'button',cls:'ib','aria-label':'닫기',on:{click:function(){closeCompose();}}},[icon('x')])]),
+        el('div',{cls:'dbody'},rows),
+        el('div',{cls:'dfoot'},[goBtn,el('button',{type:'button',text:'취소',on:{click:function(){closeCompose();}}})])
+      ])
+    ]);
+    view.addEventListener('keydown',function(e){if(e.key==='Escape'){e.stopPropagation();closeCompose();}});
+    document.body.appendChild(view);
+    (c.to?ta:toIn).focus();
+  }
+
+  // ---------- 메일함 설정 ----------
+  function openSettings(){
+    if(!S.status){toast('메일함 상태를 아직 못 불러왔어요. 잠시 뒤 다시 눌러 주세요.','err');loadStatus();return;}
+    closeSettings();
+    var d=domain(),cfg=S.status.config||{};
+    var rows=boxes().map(function(b){return {address:b.address,displayName:b.displayName||'',isNew:false};});
+    var listBox=el('div',{}),errP=el('p',{cls:'ferr hidden'});
+    var setErr=function(t){errP.textContent=t||'';errP.classList.toggle('hidden',!t);};
+    function paint(){
+      listBox.textContent='';
+      rows.forEach(function(r,i){
+        var name=el('input',{cls:'fld',type:'text',placeholder:'보내는 이름(예: 제스트에듀)',on:{input:function(){r.displayName=this.value;}}});name.value=r.displayName;
+        var top;
+        if(r.isNew){
+          var a=el('input',{cls:'fld',type:'text',placeholder:'contact',autocapitalize:'off',spellcheck:'false',on:{input:function(){r.address=this.value;}}});a.value=r.address;
+          top=el('label',{cls:'newaddr'},[a,el('span',{text:'@'+d})]);
+        }else top=el('p',{cls:'addr',style:'margin:0',text:r.address});
+        var del=r.isNew
+          ?el('button',{type:'button',cls:'ib','aria-label':'새 메일함 빼기',on:{click:function(){rows.splice(i,1);paint();}}},[icon('x')])
+          :el('button',{type:'button',cls:'ib',title:'메일함 지우기','aria-label':r.address+' 지우기',on:{click:function(){
+            if(!confirm('메일함 '+r.address+' 를 지울까요? 이미 받은 메일은 남아요.'))return;
+            mail('/boxes/'+encodeURIComponent(r.address),{method:'DELETE'}).then(function(){rows.splice(i,1);paint();loadStatus();},function(err){if(err.status!==401)setErr(err.message);});
+          }}},[icon('del')]);
+        listBox.appendChild(el('div',{cls:'boxrow'},[top,name,del]));
+        if(r.isNew&&!r.address)setTimeout(function(){var f=listBox.querySelector('.newaddr input');if(f)f.focus();},0);
+      });
+    }
+    paint();
+    var check=function(ok,label,how){return el('li',{},[el('span',{cls:ok?'ok':'no',text:ok?'✓':'!'}),el('span',{},[el('b',{text:label}),ok?null:el('small',{text:how})])]);};
+    var saveBtn=el('button',{type:'button',cls:'go',text:'저장'});
+    saveBtn.addEventListener('click',function(){
+      setErr('');saveBtn.disabled=true;
+      var todo=rows.filter(function(r){return !r.isNew||r.address.trim();});
+      (function next(k){
+        if(k>=todo.length){closeSettings();loadStatus();toast('메일함을 저장했어요.');return;}
+        var r=todo[k];
+        var address=r.isNew?r.address.trim().toLowerCase().replace(/@.*$/,'')+'@'+d:r.address;
+        mail('/boxes',{method:'PUT',body:{address:address,displayName:r.displayName}}).then(function(){next(k+1);},function(err){
+          saveBtn.disabled=false;if(err.status!==401)setErr(err.message);
+        });
+      })(0);
+    });
+    var modal=el('div',{cls:'modal',id:'settingsModal',role:'dialog','aria-modal':'true','aria-label':'메일함 설정',on:{mousedown:function(e){if(e.target===modal)closeSettings();}}},[
+      el('div',{cls:'modal-box'},[
+        el('div',{cls:'dhead'},[el('h2',{text:'메일함 설정'}),el('button',{type:'button',cls:'ib','aria-label':'닫기',on:{click:closeSettings}},[icon('x')])]),
+        el('div',{cls:'mb-body'},[
+          el('section',{},[
+            el('h3',{text:'메일함(보낼 주소)'}),
+            el('p',{cls:'sub',text:'메일함마다 @'+d+' 주소 하나예요. 받은 메일은 이 화면에서 읽고, 보내기·답장도 이 화면에서 그 주소로 나가요. (매니징마스터 메일함에서도 같이 보여요.)'}),
+            listBox,
+            el('button',{type:'button',cls:'zb',on:{click:function(){rows.push({address:'',displayName:'',isNew:true});paint();}}},[icon('plus'),el('span',{text:'메일함 더하기'})])
+          ]),
+          el('section',{},[
+            el('h3',{text:'서버 연결'}),
+            el('ul',{cls:'checks'},[
+              check(cfg.send,'보내기 열쇠','매니징 서버에 아직 없어요 — 메일을 보낼 수 없어요.'),
+              check(cfg.webhook,'받기 웹훅','매니징 서버에 아직 없어요 — 메일이 들어오지 않아요.'),
+              check(cfg.files,'첨부 저장소','매니징 서버에 아직 없어요 — 받은 첨부는 이름만 남아요.'),
+              el('li',{},[el('span',{cls:'no',text:'i'}),el('span',{},[el('b',{text:'도메인 '+d+' 받기 · 보내기'}),el('small',{text:'메일 서비스와 도메인(DNS) 연결이 끝나야 메일이 오가요. 이 화면은 그 연결을 확인하지 못해요.'})])])
+            ])
+          ]),
+          errP
+        ]),
+        el('div',{cls:'dfoot'},[saveBtn,el('button',{type:'button',text:'취소',on:{click:closeSettings}})])
+      ])
+    ]);
+    modal.addEventListener('keydown',function(e){if(e.key==='Escape'){e.stopPropagation();closeSettings();}});
+    document.body.appendChild(modal);
+  }
+  function closeSettings(){var m=$('settingsModal');if(m)m.remove();}
+
+  var toastTimer;
+  function toast(text,kind){
+    var t=$('toast');t.textContent=text;t.className='toast'+(kind?' '+kind:'');
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.add('hidden');},kind==='err'?7000:3000);
+  }
+
+  function syncTop(){var t=document.querySelector('.topbar');if(t&&t.offsetHeight)document.documentElement.style.setProperty('--top',t.offsetHeight+'px');}
+  window.addEventListener('resize',syncTop);
+
+  window.addEventListener('beforeunload',function(e){if(isComposeDirty()){e.preventDefault();e.returnValue='';}});
+
+  // 저장된 로그인이 있으면 서버에 지금 상태를 묻고 바로 연다(퇴사 · 비밀번호 바뀜이면 다시 로그인).
+  (function(){
+    var t=readAuth();
+    if(!t){showView('loginView');$('idInput').focus();return;}
+    token=t;
+    zapi('/me').then(function(d){enter(t,d.me,null);},function(err){
+      if(err.status===401)return;   // sessionEnded 가 로그인 화면을 띄웠다
+      showView('loginView');$('loginMsg').className='msg err';$('loginMsg').textContent=err.message;
+    });
+  })();
+})();
+</script>
+</body>
+</html>
