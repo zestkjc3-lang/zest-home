@@ -88,7 +88,7 @@
   .zb svg{width:16px;height:16px;flex:none;stroke-width:1.9}
   .zb:active{background:var(--z-bg3)}
   .zb:focus-visible{outline:2px solid var(--z-line2);outline-offset:1px}
-  /* 「메일함」 안 읽은 수 — 빨간 숫자(원장·관리자만 보이는 단추) */
+  /* 「메일함」 안 읽은 수 — 빨간 숫자(원장·관리자·행정·개발팀만 보이는 단추) */
   .zb .zn{display:inline-block;min-width:19px;padding:1px 6px;border-radius:999px;background:var(--red);color:#fff;font-size:11.5px;font-weight:800;line-height:1.45;text-align:center}
   .zb.zb-save{padding:0 16px 0 13px;border-color:#a9bde9;background:#a9bde9;color:#fff;font-weight:700;cursor:default}
   .zb.zb-save:not(:disabled){border-color:var(--green);background:var(--green);font-size:15px;cursor:pointer}
@@ -290,7 +290,7 @@
     <button class="zb hidden" type="button" id="discardBtn" data-zi="undo">되돌리기</button>
     <button class="zb zb-save" type="button" id="saveBtn" data-zi="save" disabled><span id="saveLabel">저장하기</span></button>
     <a class="zb" href="certificates.html" target="_blank" rel="noopener" data-zi="award">상장 만들기</a>
-    <!-- 홈페이지 메일함 @zestedu.co.kr(mail.html) — 원장·관리자(서버 me.mayMail)에게만. 새 탭(rel=opener: 「로그인 유지」를 끈 로그인도 새 탭에 이어지게) -->
+    <!-- 홈페이지 메일함 @zestedu.co.kr(mail.html) — 원장·관리자·행정·개발팀(서버 me.mayMail)에게만. 레벨테스트 예약도 여기로 온다. 새 탭(rel=opener: 「로그인 유지」를 끈 로그인도 새 탭에 이어지게) -->
     <a class="zb hidden" href="mail.html" target="_blank" rel="opener" id="mailLink" data-zi="mail">메일함<span class="zn hidden" id="mailCount"></span></a>
     <button class="zb" type="button" id="helpBtn" data-zi="help">사용법</button>
     <button class="zb" type="button" id="logoutBtn" data-zi="logout">로그아웃</button>
@@ -323,7 +323,7 @@
       <li><span class="k off" data-zi="save">저장하기</span> 고친 게 없을 때는 연한 파란색이라 눌러지지 않아요. 고치면 <span class="k save" data-zi="save">저장하기</span> 초록색으로 바뀌고, 누르면 1~2분 뒤 홈페이지에 반영돼요.</li>
       <li><span class="k z" data-zi="undo">되돌리기</span> 고친 게 있을 때만 「● 아직 저장 안 됨」과 함께 보여요. 저장 전 수정을 모두 처음으로 돌려요.</li>
       <li><span class="k z" data-zi="award">상장 만들기</span> 새 창에서 상장·성적 발표 이미지를 만들어요. 엑셀 명단을 붙여넣으면 한꺼번에 나와요.</li>
-      <li><span class="k z" data-zi="mail">메일함</span> 원장·관리자에게만 보여요. 새 창에서 <b>@zestedu.co.kr</b> 메일을 받고 보내요. 빨간 숫자 = 안 읽은 메일 수.</li>
+      <li><span class="k z" data-zi="mail">메일함</span> 원장·관리자·행정·개발팀에게만 보여요. 새 창에서 <b>@zestedu.co.kr</b> 메일을 받고 보내요. 홈페이지 <b>레벨테스트 예약</b>도 여기 받은편지함에 한 통씩 들어와요. 빨간 숫자 = 안 읽은 메일 수.</li>
       <li><span class="k z" data-zi="help">사용법</span> 이 창 · <span class="k z" data-zi="logout">로그아웃</span> 저장 안 한 수정이 있으면 한 번 더 물어요.</li>
       <li class="on-pc"><span class="k z" data-zi="pc">PC</span> <span class="k z" data-zi="phone">휴대폰</span> 미리보기를 PC 폭·휴대폰 폭으로 바꿔 봐요.</li>
     </ul>
@@ -575,7 +575,7 @@
     });
   }
 
-  // 원장·관리자 — 맨 위 「메일함」(홈페이지 메일함 @zestedu.co.kr, mail.html · 서버 /api/homepage/mail). 안 읽은 메일 수를 빨간 숫자로.
+  // 원장·관리자·행정·개발팀 — 맨 위 「메일함」(홈페이지 메일함 @zestedu.co.kr, mail.html · 서버 /api/homepage/mail). 안 읽은 메일 수를 빨간 숫자로.
   // 서버가 아직 메일함을 모르면(예전 서버 — me.mayMail 없음) 단추가 안 보인다.
   if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('api'))$('mailLink').href='mail.html?api='+encodeURIComponent(ZAPI);
   function refreshMailCount(){

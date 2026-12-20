@@ -12,7 +12,13 @@
   홈페이지 메일함 @zestedu.co.kr (2026-12-21, 사용자 「매니징 마스터에서 지금까지 만든 이메일 코드 가져와서 zestedu.co.kr에서 이메일 송수신이 가능하도록 붙여 놓자」)
   - 매니징 메일함 화면(zmng-web managing/MailPage · lib/mailView)을 이 한 파일로 옮겼다. 서버도 같다 — zmng-api 홈페이지 창구 /api/homepage/mail/*(routes/mail mountMailbox).
     서버가 zestedu.co.kr 메일함·메일만 돌려준다(매니징 /mail 은 zestmng.co.kr 까지 둘 다).
-  - 누가: 매니징마스터 직원 가운데 원장·관리자(서버 me.mayMail). 로그인은 편집 화면과 같은 저장 칸(zest-admin-auth) — 한쪽에서 로그인하면 다른 쪽도 열린다.
+  - 누가: 매니징마스터 직원 가운데 원장·관리자·행정·개발팀(서버 me.mayMail — 2026-12-21 사용자 「원장, 관리자, 행정, 개발팀 볼 수 있도록 해」).
+    메일함 설정(메일함 더하기·지우기 · 받은 메일 사본 주소)은 원장·관리자만(서버 status.canManage — 아니면 설정 단추를 숨긴다).
+    로그인은 편집 화면과 같은 저장 칸(zest-admin-auth) — 한쪽에서 로그인하면 다른 쪽도 열린다.
+  - 홈페이지 레벨테스트 예약도 contact@zestedu.co.kr 받은편지함에 한 통씩 들어온다(2026-12-21, 서버가 바로 넣는다 — 메일 표시 m.form).
+    실제 메일이 아니라 답장할 곳이 없어 답장 단추를 숨기고 「홈페이지 예약」 표시를 붙인다. 연락은 적힌 휴대폰으로.
+  - 받은 메일 사본(2026-12-21): 메일함마다 바깥 주소 하나(예: contact@ → zestedu@naver.com)를 정하면 받은 메일이 그곳에도 한 통 간다(서버 copyTo).
+    보낸 사람 확인에 실패한 메일은 사본을 안 보낸다. 결과는 메일 본문 위 작은 글(m.copyNote).
   - 받은 HTML 은 sandbox iframe(스크립트·양식 막음)에 띄운다 — allow-same-origin 은 높이를 재려고만(스크립트가 없어 이 창의 로그인 정보에 손대지 못한다).
     그 밖의 받은 글(이름 · 제목 · 주소 · 본문 글)은 모두 textContent 로 넣는다(innerHTML 금지 — 이 주소에 로그인 정보가 있다).
 -->
@@ -113,6 +119,8 @@
   @media (hover:hover){.row:not(.on):hover{background:#faf8f3}}
   .row .l1{display:flex;align-items:center;gap:6px;min-width:0}
   .row .dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
+  /* 홈페이지 레벨테스트 예약으로 들어온 메일 표시 */
+  .tag{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:3px;background:#efeee9;color:#5f5e5a;font-size:11.5px;font-weight:600}
   .row .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;color:#3c382f}
   .row .clip{color:#a39b88}
   .row .clip svg{width:14px;height:14px}
@@ -152,6 +160,9 @@
   .alert{display:flex;align-items:flex-start;gap:6px;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5;background:#fdf0ea;color:var(--red)}
   .alert svg{width:15px;height:15px;margin-top:2px}
   .alert.wait{background:#f4f1ea;color:var(--muted)}
+  .alert.info{background:#f4f1ea;color:#57524a}
+  .copynote{margin:0;font-size:12.5px;color:var(--muted)}
+  .copynote.bad{color:var(--red)}
   .files{display:flex;flex-wrap:wrap;gap:6px}
   .file{display:inline-flex;align-items:center;gap:6px;max-width:18rem;height:32px;padding:0 10px;border:1px solid var(--z-line);border-radius:3px;background:#fff;color:var(--z-text2);font-size:13px;text-decoration:none}
   .file svg{width:14px;height:14px}
@@ -196,6 +207,9 @@
   .boxrow .addr{grid-column:1/-1;font-weight:700;word-break:break-all}
   .boxrow .newaddr{grid-column:1/-1;display:flex;align-items:center;gap:6px}
   .boxrow .newaddr span{color:var(--muted);flex:none}
+  .boxrow .copyto{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+  .boxrow .copyto span{flex:none;color:var(--muted);font-size:13px}
+  .boxrow .copyto input{flex:1;min-width:0}
   .checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
   .checks li{display:flex;gap:9px;align-items:flex-start;line-height:1.5}
   .checks .ok,.checks .no{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;margin-top:1px}
@@ -246,7 +260,7 @@
   <div class="gate-box">
     <div class="mark" data-zi="mail"></div>
     <h1>메일함 로그인</h1>
-    <p><b>@zestedu.co.kr</b> 메일함이에요. <b>매니징마스터 아이디·비밀번호</b>로 로그인하세요. 원장·관리자 계정만 열려요.</p>
+    <p><b>@zestedu.co.kr</b> 메일함이에요. <b>매니징마스터 아이디·비밀번호</b>로 로그인하세요. 원장·관리자·행정·개발팀 계정만 열려요.</p>
     <form id="loginForm">
       <label for="idInput">아이디</label>
       <input id="idInput" name="username" autocomplete="username" placeholder="매니징마스터 아이디" required />
@@ -260,11 +274,11 @@
   </div>
 </section>
 
-<!-- 1-2. 메일함을 못 쓰는 계정(원장·관리자 아님) -->
+<!-- 1-2. 메일함을 못 쓰는 계정(원장·관리자·행정·개발팀 아님) -->
 <section class="gate hidden" id="denyView">
   <div class="gate-box">
     <div class="mark" data-zi="mail"></div>
-    <h1>메일함은 원장·관리자만 써요</h1>
+    <h1>메일함은 원장·관리자·행정·개발팀만 써요</h1>
     <p id="denyText">지금 로그인한 계정으로는 메일함을 열 수 없어요.</p>
     <a class="bigbtn" href="./" id="denyEdit" style="display:grid;place-items:center;text-decoration:none">홈페이지 편집 화면으로</a>
     <button class="bigbtn line" type="button" id="denyLogout">다른 계정으로 로그인</button>
@@ -278,7 +292,7 @@
     <span class="who" id="whoText"></span>
     <span class="spacer"></span>
     <button class="zb icon" type="button" id="refreshBtn" title="새로고침" aria-label="새로고침" data-zi="refresh"></button>
-    <button class="zb icon" type="button" id="settingsBtn" title="메일함 설정" aria-label="메일함 설정" data-zi="settings"></button>
+    <button class="zb icon hidden" type="button" id="settingsBtn" title="메일함 설정" aria-label="메일함 설정" data-zi="settings"></button>
     <a class="zb" href="./" id="editLink" data-zi="home"><span class="lbl">홈페이지 편집</span></a>
     <button class="zb" type="button" id="logoutBtn" data-zi="logout"><span class="lbl">로그아웃</span></button>
     <button class="zb pri" type="button" id="composeBtn" data-zi="compose"><span class="lbl">새 메일</span></button>
@@ -473,7 +487,7 @@
     token=t;me=who;ended=false;
     if(keep!=null)saveAuth(t,keep);
     if(!who.mayMail){
-      $('denyText').textContent=(who.name?who.name+' 님 계정은 ':'이 계정은 ')+'메일함을 열 수 없어요. 메일함은 매니징마스터 원장·관리자 계정만 써요.';
+      $('denyText').textContent=(who.name?who.name+' 님 계정은 ':'이 계정은 ')+'메일함을 열 수 없어요. 메일함은 매니징마스터 원장·관리자·행정·개발팀 계정만 써요.';
       showView('denyView');return;
     }
     $('whoText').textContent=who.name+' 님';
@@ -539,6 +553,7 @@
   function renderAfterStatus(){
     var cfg=S.status&&S.status.config;
     $('domainText').textContent=(cfg&&cfg.domain)||'zestedu.co.kr';
+    $('settingsBtn').classList.toggle('hidden',!canManage());
     renderNotes();renderNav();
     var n=unreadAll();
     document.title=(n?'('+n+') ':'')+'메일함 · 제스트에듀';
@@ -547,6 +562,8 @@
   function others(){return (S.status&&S.status.others)||[];}
   function unreadAll(){return boxes().concat(others()).reduce(function(n,b){return n+(b.unread||0);},0);}
   function domain(){return (S.status&&S.status.config&&S.status.config.domain)||'zestedu.co.kr';}
+  // 메일함 설정을 바꿀 수 있나(원장·관리자) — 예전 서버는 이 칸이 없고 그땐 원장·관리자만 들어왔다.
+  function canManage(){return !!S.status&&S.status.canManage!==false;}
 
   function renderNotes(){
     var box=$('notes');box.textContent='';
@@ -554,8 +571,14 @@
     var cfg=S.status&&S.status.config;
     if(cfg){
       var missing=[!cfg.send&&'보내기 열쇠',!cfg.webhook&&'받기 웹훅',!cfg.files&&'첨부 저장소'].filter(Boolean);
-      if(missing.length)box.appendChild(el('button',{type:'button',cls:'note warn',on:{click:openSettings}},[icon('alert'),'서버 설정이 아직 남았어요: '+missing.join(' · ')+' — 누르면 자세히']));
-      if(!boxes().length)box.appendChild(el('button',{type:'button',cls:'note',on:{click:openSettings}},['아직 메일함이 없어요. ',el('b',{text:'메일함 설정'}),'에서 보낼 주소(예: contact@'+domain()+')와 보내는 이름을 정해 주세요.']));
+      if(missing.length){
+        if(canManage())box.appendChild(el('button',{type:'button',cls:'note warn',on:{click:openSettings}},[icon('alert'),'서버 설정이 아직 남았어요: '+missing.join(' · ')+' — 누르면 자세히']));
+        else box.appendChild(el('p',{cls:'note warn'},[icon('alert'),'서버 설정이 아직 남았어요: '+missing.join(' · ')]));
+      }
+      if(!boxes().length){
+        if(canManage())box.appendChild(el('button',{type:'button',cls:'note',on:{click:openSettings}},['아직 메일함이 없어요. ',el('b',{text:'메일함 설정'}),'에서 보낼 주소(예: contact@'+domain()+')와 보내는 이름을 정해 주세요.']));
+        else box.appendChild(el('p',{cls:'note'},['아직 메일함이 없어요. 원장·관리자 계정으로 ',el('b',{text:'메일함 설정'}),'에서 보낼 주소를 만들어야 메일을 보낼 수 있어요.']));
+      }
     }
   }
 
@@ -618,6 +641,7 @@
       ul.appendChild(el('li',{},[el('button',{type:'button',cls:'row'+(unread?' unread':'')+(S.openId===m.id?' on':''),on:{click:function(){openMessage(m.id);}}},[
         el('span',{cls:'l1'},[
           unread?el('span',{cls:'dot','aria-label':'안 읽음'}):null,
+          m.form?el('span',{cls:'tag',text:'홈페이지 예약'}):null,
           el('span',{cls:'who',text:out?'받는 사람: '+peerLabel(m):peerLabel(m)}),
           files?el('span',{cls:'clip','aria-label':'첨부 있음'},[icon('clip')]):null,
           el('span',{cls:'at',text:listTimeLabel(m.createdAt)})
@@ -684,8 +708,11 @@
     r.appendChild(el('h2',{text:opened.subject||'(제목 없음)'}));
     var bar=el('div',{cls:'rbar'},[backBtn]);
     if(!opened.deleted){
-      bar.appendChild(el('button',{type:'button',cls:'zb',on:{click:function(){startCompose({m:replyBase,all:false});}}},[icon('reply'),el('span',{text:'답장'})]));
-      bar.appendChild(el('button',{type:'button',cls:'zb',on:{click:function(){startCompose({m:replyBase,all:true});}}},[icon('replyAll'),el('span',{text:'전체답장'})]));
+      // 홈페이지 예약(m.form)은 실제 메일이 아니라 답장할 곳이 없다 — 답장 단추를 숨긴다(연락은 적힌 휴대폰으로).
+      if(!replyBase.form){
+        bar.appendChild(el('button',{type:'button',cls:'zb',on:{click:function(){startCompose({m:replyBase,all:false});}}},[icon('reply'),el('span',{text:'답장'})]));
+        bar.appendChild(el('button',{type:'button',cls:'zb',on:{click:function(){startCompose({m:replyBase,all:true});}}},[icon('replyAll'),el('span',{text:'전체답장'})]));
+      }
       if(opened.direction==='in')bar.appendChild(el('button',{type:'button',cls:'zb icon',title:'안 읽음으로','aria-label':'안 읽음으로',on:{click:function(){act('unread',opened);}}},[icon('mail')]));
       bar.appendChild(el('button',{type:'button',cls:'zb icon',title:'휴지통으로','aria-label':'휴지통으로',on:{click:function(){act('trash',opened);}}},[icon('del')]));
     }else{
@@ -704,7 +731,7 @@
       el('span',{cls:'mt'},[
         el('span',{cls:'nm'},[
           el('b',{text:who.name||who.address}),
-          who.name?el('span',{cls:'ad',text:'<'+who.address+'>'}):null,
+          who.name&&!m.form?el('span',{cls:'ad',text:'<'+who.address+'>'}):null,
           el('span',{cls:'at',text:fullTimeLabel(m.createdAt)})
         ]),
         open
@@ -717,7 +744,12 @@
     var card=el('article',{cls:'msgcard'},[head]);
     if(!open)return card;
     var body=el('div',{cls:'mbody'});
-    if(m.authWarning)body.appendChild(el('p',{cls:'alert'},[icon('alert'),'보낸 사람 확인(SPF·DKIM·DMARC)에 실패한 메일이에요. 링크·첨부를 열기 전에 보낸 사람을 다시 확인하세요.']));
+    if(m.form)body.appendChild(el('p',{cls:'alert info'},[icon('alert'),'홈페이지 레벨테스트 예약 창에서 들어온 신청이에요. 메일로 답장할 수 없어요 — 연락은 아래 휴대폰 번호로 해 주세요.']));
+    if(m.authWarning)body.appendChild(el('p',{cls:'alert'},[icon('alert'),'보낸 사람 확인(SPF·DKIM·DMARC)에 실패한 메일이에요. 링크·첨부를 열기 전에 보낸 사람을 다시 확인하세요.'+(m.direction==='in'?' 이런 메일은 사본도 보내지 않아요.':'')]));
+    if(m.copyNote){
+      var copyBad=/^사본 실패/.test(m.copyNote);
+      body.appendChild(el('p',{cls:'copynote'+(copyBad?' bad':''),text:copyBad?m.copyNote:m.copyNote.replace(/^사본 → /,'사본을 보냈어요 → ')}));
+    }
     if(m.status==='failed')body.appendChild(el('p',{cls:'alert'},[icon('alert'),(m.direction==='out'?'보내지 못했어요':'메일을 불러오지 못했어요')+': '+(m.error||'알 수 없는 오류')]));
     if(m.status==='pending')body.appendChild(el('p',{cls:'alert wait'},[icon('loader','spin'),'본문을 불러오는 중이에요. 잠시 뒤 새로고침하세요.']));
     if(m.html)body.appendChild(mailFrame(m.html));
@@ -761,7 +793,7 @@
   var compose=null;
   function isComposeDirty(){return compose&&(compose.to.trim()||compose.subject.trim()||compose.body.trim()||compose.files.length)&&!compose.sent;}
   function startCompose(base){
-    if(!boxes().length){openSettings();return;}
+    if(!boxes().length){if(canManage())openSettings();else toast('아직 보낼 메일함이 없어요. 원장·관리자에게 메일함을 만들어 달라고 해 주세요.','err');return;}
     if(compose){$('composeView')&&$('composeView').querySelector('textarea').focus();return;}
     var first=boxes()[0].address;
     if(!base){
@@ -855,9 +887,12 @@
   // ---------- 메일함 설정 ----------
   function openSettings(){
     if(!S.status){toast('메일함 상태를 아직 못 불러왔어요. 잠시 뒤 다시 눌러 주세요.','err');loadStatus();return;}
+    if(!canManage()){toast('메일함 설정은 원장·관리자만 바꿔요.','err');return;}
     closeSettings();
     var d=domain(),cfg=S.status.config||{};
-    var rows=boxes().map(function(b){return {address:b.address,displayName:b.displayName||'',isNew:false};});
+    // copyTo — 받은 메일 사본 주소. 서버가 이 칸을 모르면(예전 서버) 사본 칸을 그리지 않고 보내지도 않는다.
+    var copyOn=boxes().some(function(b){return typeof b.copyTo==='string';});
+    var rows=boxes().map(function(b){return {address:b.address,displayName:b.displayName||'',copyTo:b.copyTo||'',isNew:false};});
     var listBox=el('div',{}),errP=el('p',{cls:'ferr hidden'});
     var setErr=function(t){errP.textContent=t||'';errP.classList.toggle('hidden',!t);};
     function paint(){
@@ -875,7 +910,13 @@
             if(!confirm('메일함 '+r.address+' 를 지울까요? 이미 받은 메일은 남아요.'))return;
             mail('/boxes/'+encodeURIComponent(r.address),{method:'DELETE'}).then(function(){rows.splice(i,1);paint();loadStatus();},function(err){if(err.status!==401)setErr(err.message);});
           }}},[icon('del')]);
-        listBox.appendChild(el('div',{cls:'boxrow'},[top,name,del]));
+        var kids=[top,name,del];
+        if(copyOn||r.isNew){
+          var cp=el('input',{cls:'fld',type:'email',placeholder:'받은 메일 사본 받을 곳(예: zestedu@naver.com) — 비우면 안 보내요',autocapitalize:'off',spellcheck:'false','aria-label':'받은 메일 사본 받을 주소',on:{input:function(){r.copyTo=this.value;}}});
+          cp.value=r.copyTo||'';
+          kids.push(el('label',{cls:'copyto'},[el('span',{text:'사본'}),cp]));
+        }
+        listBox.appendChild(el('div',{cls:'boxrow'},kids));
         if(r.isNew&&!r.address)setTimeout(function(){var f=listBox.querySelector('.newaddr input');if(f)f.focus();},0);
       });
     }
@@ -889,7 +930,9 @@
         if(k>=todo.length){closeSettings();loadStatus();toast('메일함을 저장했어요.');return;}
         var r=todo[k];
         var address=r.isNew?r.address.trim().toLowerCase().replace(/@.*$/,'')+'@'+d:r.address;
-        mail('/boxes',{method:'PUT',body:{address:address,displayName:r.displayName}}).then(function(){next(k+1);},function(err){
+        var body={address:address,displayName:r.displayName};
+        if(copyOn||r.isNew)body.copyTo=(r.copyTo||'').trim();
+        mail('/boxes',{method:'PUT',body:body}).then(function(){next(k+1);},function(err){
           saveBtn.disabled=false;if(err.status!==401)setErr(err.message);
         });
       })(0);
@@ -901,6 +944,7 @@
           el('section',{},[
             el('h3',{text:'메일함(보낼 주소)'}),
             el('p',{cls:'sub',text:'메일함마다 @'+d+' 주소 하나예요. 받은 메일은 이 화면에서 읽고, 보내기·답장도 이 화면에서 그 주소로 나가요. (매니징마스터 메일함에서도 같이 보여요.)'}),
+            el('p',{cls:'sub',text:'「사본」에 바깥 메일 주소(예: zestedu@naver.com)를 적으면 그 메일함으로 온 메일이 그 주소에도 한 통씩 가요. 네이버에서 답장하면 보낸 분에게 네이버 주소로 가요. 보낸 사람 확인에 실패한 메일과 홈페이지 예약은 사본을 보내지 않아요(예약은 네이버로 따로 와요).'}),
             listBox,
             el('button',{type:'button',cls:'zb',on:{click:function(){rows.push({address:'',displayName:'',isNew:true});paint();}}},[icon('plus'),el('span',{text:'메일함 더하기'})])
           ]),
