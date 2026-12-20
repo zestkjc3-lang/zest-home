@@ -39,15 +39,15 @@
   - 공지 · 블로그 카드 → `data/posts.json`
   - 강사진(카드 + 프로필 창) → `data/teachers.json`
 - **저장:** 「저장하기」를 누르면 바뀐 JSON과 새 사진(`images/edit-날짜-시간-번호.확장자`)을 **커밋 하나**로 `main`에 올린다 → GitHub Pages가 1~2분 뒤 반영.
-  - 매니징·구글 로그인: 브라우저 → 매니징 서버 저장 중계 `/api/homepage/github/*` → 서버 열쇠(`HOMEPAGE_GITHUB_TOKEN`)로 GitHub. 중계는 `data/*.json`·`images/edit-*`만, `main`만, 강제 덮어쓰기 없이 통과시키고 커밋 메시지 끝에 `편집: 매니징 계정 #번호` / `구글 가입 #번호`를 붙인다 (저장소가 공개라 이름·전화·메일은 넣지 않음 — 번호로 매니징 DB에서 찾는다).
-  - 관리자용 GitHub 토큰 로그인: 예전처럼 브라우저가 GitHub API에 바로.
+  - 브라우저 → 매니징 서버 저장 중계 `/api/homepage/github/*` → 서버 열쇠(`HOMEPAGE_GITHUB_TOKEN`)로 GitHub. 중계는 `data/*.json`·`images/edit-*`만, `main`만, 강제 덮어쓰기 없이 통과시키고 커밋 메시지 끝에 `편집: 매니징 계정 #번호`를 붙인다 (저장소가 공개라 이름·전화·메일은 넣지 않음 — 번호로 매니징 DB에서 찾는다).
+  - 편집 화면이 GitHub API에 바로 가는 길은 없다 (2026-12-20 GitHub 토큰 로그인 제거, 아래 「로그인」).
   - ⚠️ 중계로 보내는 요청 머리는 `Authorization`·`Accept`·`Content-Type`만 (zmng-api `/api/homepage` CORS 허용 목록). 다른 머리(예: `X-GitHub-Api-Version`)를 붙이면 브라우저가 미리 묻기(preflight)에서 막아 로그인 직후 「서버에 연결하지 못했어요」로 튕긴다 (2026-12-17 실제로 발생). 시험할 때 Playwright `page.route`를 켜면 이 검사를 건너뛰므로 가로채기 없이 확인한다.
 - 다른 곳에서 같은 파일을 먼저 고쳤으면 덮어쓰지 않고 「새로고침 후 다시」 안내를 띄운다.
 - ⚠️ 배너·공지 카드·강사진은 이제 `index.html`이 아니라 `data/*.json`(또는 관리자 화면)에서 고친다.
 
 ### 사용법 (직원용)
 
-1. https://zestedu.co.kr/admin 접속 → **매니징마스터 아이디·비밀번호**로 로그인 (「로그인 유지」 체크하면 30일 동안 자동). 구글로 가입한 사람은 「Google로 로그인」.
+1. https://zestedu.co.kr/admin 접속 → **매니징마스터 아이디·비밀번호**로 로그인 (「로그인 유지」 체크하면 30일 동안 자동). 처음 비밀번호(1909)는 막히니 매니징마스터에서 비밀번호를 먼저 바꾼다.
 2. 수정 칸 맨 위 탭(메인 배너 · 공지 카드 · 강사진)을 고르고 목록에서 고칠 줄의 **「수정」**(연필 아이콘)을 누른다. PC 는 미리보기의 배너·카드·강사 위에 마우스를 올리면 나오는 파란 **「눌러서 수정」**도 된다(버튼이 아닌 곳을 누르면 실제 홈페이지처럼 이동).
 3. 수정 칸에서 사진·글을 고친다 → 미리보기에 바로 보인다 (PC = 왼쪽 미리보기 · 오른쪽 수정 칸, 900px 이하 = 위 미리보기 · 아래 수정 칸)
    - **사진 바꾸기 / 사진 다운로드** 버튼이 사진 아래에 있다. 큰 사진은 자동으로 가로 2000px까지 줄인다.
@@ -123,18 +123,16 @@
   - 글자 위치·크기·색은 원본 화면을 캡처해 겹쳐 놓고(빨강/청록 겹쳐 보기) 픽셀 단위로 재서 맞춤. ①② 는 1~4px 이내로 일치.
 - ③ 축하 배너는 원본이 움직이는 영상이지만 자동 생성은 정지 이미지(PNG)만.
 
-### 로그인 (세 가지)
+### 로그인 — 매니징마스터 계정 하나
 
-| 방법 | 누가 | 승인 | 저장 경로 |
-|---|---|---|---|
-| 매니징마스터 아이디·비밀번호 | 직원 전체 — 강사·조교·행정·원장·관리자 (학생 ✕, 같은 학원 계정만) | 필요 없음 | 매니징 서버 중계 |
-| Google로 로그인(가입) | 누구나 가입 → **원장·관리자가 승인**해야 편집 | 필요 | 매니징 서버 중계 |
-| 관리자용 GitHub 토큰 (접힌 칸) | 저장소 관리자 | — | 브라우저 → GitHub 바로 |
-
+- **누가:** 제스트에듀 직원 전체 — 강사·조교·행정·원장·관리자 (학생 ✕, 다른 학원 계정 ✕, 꺼진 계정 ✕). 승인 절차 없이 매니징과 같은 아이디·비밀번호.
+- **저장 경로:** 늘 매니징 서버 중계(`/api/homepage/github/*`). 서버 열쇠 하나만 GitHub 에 쓸 수 있고, 허용한 파일 모양만 넘긴다.
 - **매니징 로그인 규칙** (zmng-api `src/routes/homepage.ts`): 처음 비밀번호(1909)나 아이디와 같은 비밀번호는 거절 → 매니징마스터 앱에서 비밀번호를 바꾼 뒤 로그인. 15분에 같은 아이디 8번·같은 IP 20번 틀리면 잠깐 막힌다. 출입증은 30일, 요청마다 계정을 다시 읽어 **퇴사(비활성)·비밀번호 변경·권한 변경이면 바로 로그아웃**된다. 매니징 기기 4대 제한과는 따로 센다.
-- **구글 가입:** 처음 구글 로그인 = 가입(이름·메일·사진 저장, 매니징 DB `homepage_google_accounts`) → 「인증 대기 중입니다」 화면. 원장·관리자(director·admin·superadmin·sub-admin)는 편집 화면 위쪽 **「가입 승인」**(사람·체크 아이콘, 대기 인원 숫자 표시)에서 승인·거절·대기로 되돌리기. 승인 취소하면 그 사람은 다음 요청부터 막힌다. 새 가입은 서버 전체 한 시간 30명 상한이 있고, 대기가 100명 차면 받지 않는다 (「지금은 가입 신청이 많아…」, 429).
-- 구글 단추는 매니징 서버에 `GOOGLE_CLIENT_ID`가 있을 때만 보인다 (`GET /api/homepage/config`).
-- 출입증 저장: 「로그인 유지」 = localStorage, 끄면 sessionStorage(탭 닫으면 끝). 키 `zest-admin-auth` = `{mode, token}`. 예전 `zest-admin-token`은 열 때 옮기고 지운다.
+- 출입증 저장: 「로그인 유지」 = localStorage, 끄면 sessionStorage(탭 닫으면 끝). 키 `zest-admin-auth` = `{mode:'zmng', token}`.
+- **없앤 로그인 (2026-12-20):**
+  - **GitHub 토큰 로그인** — 토큰을 가진 사람은 서버의 허용 목록을 거치지 않고 저장소 전체를 고칠 수 있었고, 토큰이 사람마다 브라우저에 남았다. 저장소 관리는 GitHub 에서 직접 한다. 예전 기록(`zest-admin-token`, `mode:'github'`)은 편집 화면을 열 때 읽지 않고 지운다. 비밀번호 칸에 브라우저가 저장해 둔 GitHub 토큰이 자동으로 들어가면 서버로 보내지 않고 지우는 검사는 그대로 둔다.
+  - **구글 가입·로그인, 「가입 승인」 단추, 「인증 대기」 화면** — 직원은 모두 매니징 계정이 있어 쓸 일이 없었다(서버에 `GOOGLE_CLIENT_ID`도 없어 단추가 뜬 적이 없다). 매니징 서버의 구글 창구(`/api/homepage/auth/google`, `/api/homepage/google-accounts*`)는 아직 남아 있으니 서버 쪽에서 따로 지운다.
+  - ⚠️ 화면에서 칸을 뺐다고 이미 만든 GitHub 토큰이 꺼지지는 않는다 — GitHub → Settings → Developer settings → Fine-grained tokens 에서 홈페이지 편집용으로 만든 토큰을 **Revoke**. (Railway 의 `HOMEPAGE_GITHUB_TOKEN`은 서버 저장 열쇠이므로 지우지 않는다.)
 
 ### 매니징 서버(Railway) 설정 — 한 번만
 
@@ -143,25 +141,12 @@
    - Repository access: **Only select repositories → `zest-home`** / Permissions → Repository permissions → **Contents: Read and write** (나머지는 건드리지 않음)
    - Railway → zmng-api 서비스 → Variables → `HOMEPAGE_GITHUB_TOKEN` = 발급된 토큰 → 재배포
    - 만료되면 저장 시 「서버의 홈페이지 저장 열쇠가 만료됐거나 권한이 없습니다」(502 `HOMEPAGE_SAVE_KEY`) → 새로 발급해 교체.
-2. **구글 로그인 `GOOGLE_CLIENT_ID`** (ZDM 외부 로그인과 같은 변수를 같이 씀)
-   - Google Cloud Console → API 및 서비스 → 사용자 인증 정보 → OAuth 클라이언트 ID(웹 애플리케이션)
-   - 승인된 JavaScript 원본: `https://zestedu.co.kr`, `https://www.zestedu.co.kr` (ZDM 외부 로그인 원본이 이미 있으면 그대로 두고 추가)
-   - Railway Variables → `GOOGLE_CLIENT_ID` = 클라이언트 ID → 재배포
-
-### 관리자용 GitHub 토큰 (예전 방식)
-
-1. 위 1번과 같은 방법으로 Fine-grained 토큰 발급 (`zest-home`, Contents: Read and write)
-2. `/admin` 로그인 화면 맨 아래 「관리자용 — GitHub 토큰으로 로그인」을 펼쳐 붙여넣기
-- 토큰은 비밀번호와 같다. 메신저·메일로 공유하지 않고, 공용 PC에서는 「로그인 유지」를 끄고 쓴 뒤 로그아웃.
-- 직원 계정은 저장소 Settings → Collaborators로 초대 + GitHub 2단계 인증 필수.
-- 유출 의심 시: 해당 토큰 Revoke → 잘못된 커밋은 `git revert`.
 
 ### 로컬에서 미리 보기
 
 `python3 -m http.server 5500` → http://127.0.0.1:5500/admin
 로컬에서도 로그인·저장하면 **실제 GitHub `main`에 올라간다** (로컬 파일이 아니라 실제 매니징 서버·GitHub에서 읽고 쓴다). 저장 후 로컬 파일은 `git pull`로 맞춘다.
 - 다른 매니징 서버로 시험: `http://127.0.0.1:5500/admin/?api=http://127.0.0.1:4000/api/homepage` — `?api=`는 localhost·127.0.0.1에서 열 때만 받는다 (실제 주소에서는 무시).
-- 구글 단추는 OAuth 클라이언트의 JavaScript 원본에 그 로컬 주소가 있어야 뜬다.
 
 ---
 
@@ -169,9 +154,9 @@
 
 ### 0. 관리자 페이지 첫 확인
 
-- [ ] 푸시 후 토큰 발급 → `/admin` 로그인 → 공지 카드 제목 하나 고쳐 저장 → 라이브 반영 확인 → 원복
-- [ ] Railway에 `HOMEPAGE_GITHUB_TOKEN`·`GOOGLE_CLIENT_ID` 설정 → 매니징 계정(비밀번호 바꾼 강사)으로 로그인 → 저장 1회 → 커밋 메시지 끝 `편집: 매니징 계정 #번호` 확인 → 원복
-- [ ] 구글로 가입 → 「인증 대기」 확인 → 원장 계정으로 「가입 승인」 → 구글 계정으로 편집 화면 들어가지는지 확인
+- [ ] 매니징 계정(비밀번호 바꾼 직원)으로 로그인 → 공지 카드 제목 하나 고쳐 저장 → 커밋 메시지 끝 `편집: 매니징 계정 #번호` 확인 → 라이브 반영 확인 → 원복 (2026-12-20 기준 매니징 중계로 저장된 커밋이 아직 없음 — 지금까지 관리자 화면 저장 11번은 모두 GitHub 토큰 저장)
+- [ ] 홈페이지 편집용으로 만든 GitHub 개인 토큰 Revoke (Railway `HOMEPAGE_GITHUB_TOKEN`은 그대로)
+- [ ] 매니징 서버(zmng-api)의 구글 창구 `/api/homepage/auth/google` · `/api/homepage/google-accounts*` · `homepage_google_accounts` 정리
 
 ### 1. FormSubmit 최초 활성화 (필수)
 
