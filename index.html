@@ -1552,12 +1552,30 @@
         method:'POST',
         headers:{'Content-Type':'application/json','Accept':'application/json'},
         body:JSON.stringify(data),
+        keepalive:true,   // 접수 안내 뒤 창을 닫아도 남은 전송은 끝까지 간다
         signal:ctl?ctl.signal:undefined
       }).then(function(r){return r.json().then(function(j){return r.ok&&String(j&&j.success)!=='false';},function(){return r.ok;});})
       .catch(function(){return false;})
       .then(function(ok){if(timer)clearTimeout(timer);return ok;});
     }
     if(!modal||!form)return;
+    // 휴대폰 → 010-1234-5678. 010 없이 8자리만 적으면 010 을 붙인다. 매니징 서버 normalizeMobile 과 같은 규칙, 틀리면 ''.
+    function mobile(v){
+      var d=String(v).replace(/\D/g,'');
+      if(d.length===8)d='010'+d;
+      if(!/^(010\d{8}|01[16789]\d{7,8})$/.test(d))return '';
+      return d.slice(0,3)+'-'+d.slice(3,-4)+'-'+d.slice(-4);
+    }
+    var phones=[form.학생휴대폰,form.학부모휴대폰];
+    function fixPhone(el){
+      var v=mobile(el.value);
+      if(v)el.value=v;
+      el.setCustomValidity(v||!el.value.trim()?'':'휴대폰 번호를 확인해 주세요. (010 뒤 8자리만 적어도 됩니다)');
+    }
+    phones.forEach(function(el){
+      el.addEventListener('input',function(){el.setCustomValidity('');});
+      el.addEventListener('change',function(){fixPhone(el);});
+    });
     function open(){
       modal.classList.add('open');
       modal.setAttribute('aria-hidden','false');
@@ -1582,6 +1600,7 @@
       e.preventDefault();
       // 학교(맨 위 칸)는 단추라 브라우저 검사에 안 걸린다 — 먼저 따로 본다.
       if(scPick&&!scPick.check())return;
+      phones.forEach(fixPhone);
       if(!form.checkValidity()){form.reportValidity();return;}
       // 레벨테스트 시간 — 위 칸이 모두 맞은 뒤 검사(위에서 아래 순서로 안내).
       if(ltSlot&&!ltSlot.check())return;
@@ -1608,9 +1627,13 @@
       mdata._gotcha=form._gotcha.value;
       mdata.levelTestDate=slot?slot.date:'';
       mdata.levelTestTime=slot?slot.time:'';
-      Promise.all([send(MANAGING_ENDPOINT,mdata),send(ENDPOINT,data)])
-      .then(function(r){
-        if(!r[0]&&!r[1])throw new Error('전송 실패');
+      // 먼저 받은 곳이 있으면 바로 접수 안내 — 느린 쪽(메일)은 뒤에서 마저 보낸다. 둘 다 실패해야 실패.
+      new Promise(function(done,fail){
+        var left=2;
+        [send(MANAGING_ENDPOINT,mdata),send(ENDPOINT,data)].forEach(function(p){
+          p.then(function(ok){left--;if(ok)done();else if(!left)fail(new Error('전송 실패'));});
+        });
+      }).then(function(){
         msg.className='fmodal-msg ok';
         msg.textContent='예약 신청이 접수되었습니다. 학원에서 확인 후 연락드리겠습니다.';
         form.reset();
