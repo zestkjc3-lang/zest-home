@@ -19,6 +19,7 @@
     실제 메일이 아니라 답장할 곳이 없어 답장 단추를 숨기고 「홈페이지 예약」 표시를 붙인다. 연락은 적힌 휴대폰으로.
   - 받은 메일 사본(2026-12-21): 메일함마다 바깥 주소 하나(예: contact@ → zestedu@naver.com)를 정하면 받은 메일이 그곳에도 한 통 간다(서버 copyTo).
     보낸 사람 확인에 실패한 메일은 사본을 안 보낸다. 결과는 메일 본문 위 작은 글(m.copyNote).
+    네이버에서 사본에 답장하면 서버가 메일함 주소로 바꿔 보낸다(2026-12-22 답장 중계) — 보낸편지함에 「답장 중계(네이버 주소)」로 남는다.
   - 받은 HTML 은 sandbox iframe(스크립트·양식 막음)에 띄운다 — allow-same-origin 은 높이를 재려고만(스크립트가 없어 이 창의 로그인 정보에 손대지 못한다).
     그 밖의 받은 글(이름 · 제목 · 주소 · 본문 글)은 모두 textContent 로 넣는다(innerHTML 금지 — 이 주소에 로그인 정보가 있다).
 -->
@@ -747,7 +748,7 @@
     if(m.form)body.appendChild(el('p',{cls:'alert info'},[icon('alert'),'홈페이지 레벨테스트 예약 창에서 들어온 신청이에요. 메일로 답장할 수 없어요 — 연락은 아래 휴대폰 번호로 해 주세요.']));
     if(m.authWarning)body.appendChild(el('p',{cls:'alert'},[icon('alert'),'보낸 사람 확인(SPF·DKIM·DMARC)에 실패한 메일이에요. 링크·첨부를 열기 전에 보낸 사람을 다시 확인하세요.'+(m.direction==='in'?' 이런 메일은 사본도 보내지 않아요.':'')]));
     if(m.copyNote){
-      var copyBad=/^사본 실패/.test(m.copyNote);
+      var copyBad=/^(사본|답장 중계) 실패/.test(m.copyNote);
       body.appendChild(el('p',{cls:'copynote'+(copyBad?' bad':''),text:copyBad?m.copyNote:m.copyNote.replace(/^사본 → /,'사본을 보냈어요 → ')}));
     }
     if(m.status==='failed')body.appendChild(el('p',{cls:'alert'},[icon('alert'),(m.direction==='out'?'보내지 못했어요':'메일을 불러오지 못했어요')+': '+(m.error||'알 수 없는 오류')]));
@@ -944,7 +945,7 @@
           el('section',{},[
             el('h3',{text:'메일함(보낼 주소)'}),
             el('p',{cls:'sub',text:'메일함마다 @'+d+' 주소 하나예요. 받은 메일은 이 화면에서 읽고, 보내기·답장도 이 화면에서 그 주소로 나가요. (매니징마스터 메일함에서도 같이 보여요.)'}),
-            el('p',{cls:'sub',text:'「사본」에 바깥 메일 주소(예: zestedu@naver.com)를 적으면 그 메일함으로 온 메일이 그 주소에도 한 통씩 가요. 네이버에서 답장하면 보낸 분에게 네이버 주소로 가요. 보낸 사람 확인에 실패한 메일과 홈페이지 예약은 사본을 보내지 않아요(예약은 네이버로 따로 와요).'}),
+            el('p',{cls:'sub',text:'「사본」에 바깥 메일 주소(예: zestedu@naver.com)를 적으면 그 메일함으로 온 메일이 그 주소에도 한 통씩 가요. 네이버에서 그 메일에 답장하면 보낸 분에게 이 메일함 주소로 가요(답장 글은 원문 위에 써 주세요). 네이버에서 새로 쓰는 메일은 네이버 주소로 가요. 보낸 사람 확인에 실패한 메일과 홈페이지 예약은 사본을 보내지 않아요(예약은 네이버로 따로 와요).'}),
             listBox,
             el('button',{type:'button',cls:'zb',on:{click:function(){rows.push({address:'',displayName:'',isNew:true});paint();}}},[icon('plus'),el('span',{text:'메일함 더하기'})])
           ]),
