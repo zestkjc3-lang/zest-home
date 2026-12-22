@@ -303,10 +303,10 @@
   .fmodal .lead{font-size:14.5px;color:var(--muted);margin-bottom:22px;line-height:1.5}
   .ffield{margin-bottom:14px}
   .ffield label{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:7px}
-  .ffield label em{font-style:normal;color:var(--gold);margin-left:2px}
+  .ffield label em{font-style:normal;font-size:12px;color:var(--gold);margin-left:3px;white-space:nowrap}
   .ffield label .opt{margin-left:4px;font-size:12px;font-weight:500;color:var(--muted-2)}
   .ffield input,.ffield select,.ffield textarea{width:100%;padding:13px 14px;border:1px solid var(--line-2);border-radius:14px;font:inherit;font-size:15px;color:var(--ink);background:var(--cream);outline:none;transition:.15s}
-  .ffield textarea{min-height:90px;resize:vertical;line-height:1.5}
+  .ffield textarea{min-height:90px;resize:none;overflow:hidden;line-height:1.5}
   .ffield input:focus,.ffield select:focus,.ffield textarea:focus{border-color:var(--gold-soft);background:#fff;box-shadow:0 0 0 3px rgba(156,124,60,.12)}
   .ffield-row{display:grid;grid-template-columns:1.35fr .75fr 1fr;gap:10px}
   .fmodal-note{font-size:12.5px;color:var(--muted-2);margin:6px 0 18px;line-height:1.45}
@@ -840,12 +840,12 @@
     <button type="button" class="fmodal-x" id="levelModalX" aria-label="닫기">×</button>
     <span class="eyebrow">Level Test</span>
     <h3 id="levelModalTitle">레벨테스트 예약</h3>
-    <p class="lead">아래 정보를 남겨 주시면 학원에서 확인 후 연락드립니다.</p>
+    <p class="lead">아래 정보를 남겨 주시면 담당자가 확인 후 연락드립니다.</p>
     <form id="levelForm" novalidate>
       <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true" />
       <div class="ffield-row">
         <div class="ffield">
-          <label for="lfSchoolBtn">학교<em>*</em></label>
+          <label for="lfSchoolBtn">학교<em>(필수)*</em></label>
           <input type="hidden" id="lfSchool" name="학교" />
           <button type="button" class="sc-pick" id="lfSchoolBtn" aria-haspopup="dialog" aria-controls="scPick" aria-describedby="lfSchoolErr">
             <span class="v" id="lfSchoolText">학교 선택</span>
@@ -853,7 +853,7 @@
           </button>
         </div>
         <div class="ffield">
-          <label for="lfGrade">학년<em>*</em></label>
+          <label for="lfGrade">학년<em>(필수)*</em></label>
           <select id="lfGrade" name="학년" required>
             <option value="">선택</option>
             <option>중1</option><option>중2</option><option>중3</option>
@@ -862,21 +862,21 @@
           </select>
         </div>
         <div class="ffield">
-          <label for="lfName">이름<em>*</em></label>
+          <label for="lfName">이름<em>(필수)*</em></label>
           <input id="lfName" name="이름" type="text" placeholder="학생 이름" required />
         </div>
       </div>
       <p class="lt-err sc-err" id="lfSchoolErr" role="alert"></p>
       <div class="ffield">
-        <label for="lfStudentPhone">학생 휴대폰<em>*</em></label>
+        <label for="lfStudentPhone">학생 휴대폰<em>(필수)*</em></label>
         <input id="lfStudentPhone" name="학생휴대폰" type="tel" inputmode="tel" placeholder="010-0000-0000" required />
       </div>
       <div class="ffield">
-        <label for="lfParentPhone">학부모 휴대폰<em>*</em></label>
+        <label for="lfParentPhone">학부모 휴대폰<em>(필수)*</em></label>
         <input id="lfParentPhone" name="학부모휴대폰" type="tel" inputmode="tel" placeholder="010-0000-0000" required />
       </div>
       <div class="ffield">
-        <label for="lfSlotBtn">레벨테스트 시간<em>*</em></label>
+        <label for="lfSlotBtn">레벨테스트 시간<em>(필수)*</em></label>
         <div class="lt-box" id="lfSlotBox">
           <div class="lt-hours">
             <span class="lt-hours-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>레벨테스트 가능 시간</span>
@@ -946,10 +946,10 @@
         </div>
       </div>
       <div class="ffield">
-        <label for="lfMemo">요청 · 문의 사항</label>
-        <textarea id="lfMemo" name="요청문의사항" placeholder="궁금한 점 등을 자유롭게 남겨 주세요. (선택)"></textarea>
+        <label for="lfMemo">요청 · 문의 사항<span class="opt">(선택)</span></label>
+        <textarea id="lfMemo" name="요청문의사항" placeholder="궁금한 점 등을 자유롭게 남겨 주세요."></textarea>
       </div>
-      <p class="fmodal-note">입력하신 정보는 레벨테스트 상담 목적으로만 사용되며, 제스트에듀 학원 관리 시스템과 <b>zestedu@naver.com</b>으로 전달됩니다.</p>
+      <p class="fmodal-note">입력하신 정보는 레벨테스트 상담 목적으로만 사용되며, <b>manager@zestedu.co.kr</b>로 담당자에게 전달됩니다.</p>
       <div class="fmodal-actions">
         <button type="submit" class="btn btn-gold" id="levelSubmit">예약 신청</button>
         <button type="button" class="btn btn-ghost" id="levelModalCancel">취소</button>
@@ -1576,6 +1576,22 @@
       el.addEventListener('input',function(){el.setCustomValidity('');});
       el.addEventListener('change',function(){fixPhone(el);});
     });
+    // 요청 · 문의 사항 — 쓴 만큼 칸(과 창)이 길어진다. 맨 끝에 쓰는 중이면 쓰는 줄이 화면 아래로 숨지 않게 따라 내려간다.
+    var memo=form.요청문의사항;
+    function fitMemo(){
+      var top=modal.scrollTop;
+      memo.style.height='auto';
+      if(memo.scrollHeight)memo.style.height=(memo.scrollHeight+memo.offsetHeight-memo.clientHeight)+'px';
+      modal.scrollTop=top;
+    }
+    memo.addEventListener('input',function(){
+      fitMemo();
+      if(memo.selectionEnd!==memo.value.length)return;
+      var vv=window.visualViewport;
+      var over=memo.getBoundingClientRect().bottom+16-(vv?vv.offsetTop+vv.height:window.innerHeight);
+      if(over>0)modal.scrollTop+=over;
+    });
+    window.addEventListener('resize',function(){if(modal.classList.contains('open'))fitMemo();});
     function open(){
       modal.classList.add('open');
       modal.setAttribute('aria-hidden','false');
@@ -1635,8 +1651,9 @@
         });
       }).then(function(){
         msg.className='fmodal-msg ok';
-        msg.textContent='예약 신청이 접수되었습니다. 학원에서 확인 후 연락드리겠습니다.';
+        msg.textContent='예약 신청이 접수되었습니다. 담당자가 확인 후 연락드리겠습니다.';
         form.reset();
+        fitMemo();
         if(ltSlot)ltSlot.clear();
         if(scPick)scPick.clear();
         if(ltScore)ltScore.sync();
