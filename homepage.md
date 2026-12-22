@@ -1,7 +1,7 @@
-# zest-home (제스트에듀 홈페이지) 작업 메모
+# zestedu (제스트에듀 홈페이지) 작업 메모
 
 - **로컬:** `C:\Users\mophi\zest-home`
-- **원격:** https://github.com/zestkjc3-lang/zest-home
+- **원격:** https://github.com/zestkjc3-lang/zestedu
 - **라이브:** https://zestedu.co.kr (GitHub Pages)
 - **미리보기:** `python -m http.server 5500` → http://127.0.0.1:5500/
 
@@ -162,7 +162,7 @@
 
 1. **저장 열쇠 `HOMEPAGE_GITHUB_TOKEN`** (없으면 로그인은 되고 저장만 「서버에 홈페이지 저장 열쇠가 아직 없습니다」, 503 `HOMEPAGE_SAVE_OFF`)
    - GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token
-   - Repository access: **Only select repositories → `zest-home`** / Permissions → Repository permissions → **Contents: Read and write** (나머지는 건드리지 않음)
+   - Repository access: **Only select repositories → `zestedu`** / Permissions → Repository permissions → **Contents: Read and write** (나머지는 건드리지 않음)
    - Railway → zmng-api 서비스 → Variables → `HOMEPAGE_GITHUB_TOKEN` = 발급된 토큰 → 재배포
    - 만료되면 저장 시 「서버의 홈페이지 저장 열쇠가 만료됐거나 권한이 없습니다」(502 `HOMEPAGE_SAVE_KEY`) → 새로 발급해 교체.
 
