@@ -130,6 +130,7 @@
   .artcard b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .artcard .zb{flex:none;background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
   @media (hover:hover){.artcard .zb:hover{background:#3a352a!important;border-color:#3a352a!important;color:#fff!important}}
+  .designwin{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:90;background:#efeee9}
   /* 디자인 도구 — 글 편집 오른쪽 칸 (상자 목록 = post-boxes.js) */
   .dt h3{margin:0 0 8px;font-size:15px}
   .dt .cap{margin:0 0 10px;font-size:13px;line-height:1.55;color:var(--z-text2)}
@@ -345,6 +346,8 @@
     <button class="zb hidden" type="button" id="discardBtn" data-zi="undo">되돌리기</button>
     <button class="zb zb-save" type="button" id="saveBtn" data-zi="save" disabled><span id="saveLabel">저장하기</span></button>
     <a class="zb" href="certificates.html" target="_blank" rel="noopener" data-zi="award">상장 만들기</a>
+    <!-- 디자인 만들기(design.html) — 맨 위에서는 새 탭(내려받기), 사진 칸 · 글 편집에서는 openDesign() 이 이 화면 위에 띄워 그림을 받아 넣는다 -->
+    <a class="zb" href="design.html" target="_blank" rel="noopener" data-zi="palette">디자인 만들기</a>
     <!-- 홈페이지 메일함 @zestedu.co.kr(mail.html) — 원장·관리자·행정·개발팀(서버 me.mayMail)에게만. 레벨테스트 예약도 여기로 온다. 새 탭(rel=opener: 「로그인 유지」를 끈 로그인도 새 탭에 이어지게) -->
     <a class="zb hidden" href="mail.html" target="_blank" rel="opener" id="mailLink" data-zi="mail">메일함<span class="zn hidden" id="mailCount"></span></a>
     <button class="zb" type="button" id="helpBtn" data-zi="help">사용법</button>
@@ -432,6 +435,17 @@
         <li><b>디자인 도구</b>(수정 칸): 글에서 자리를 누르고 상자 그림을 누르면 그 아래에 들어가요. 들어간 상자를 누르면 <b>위아래 옮기기 · 복제 · 칸 더하기/빼기 · 배경 · 테두리 · 모서리 · 여백</b>을 바꿀 수 있어요. 엑셀 표를 복사해 붙여넣으면 표 상자가 돼요.</li>
         <li>사진을 누르면 <b>작게 · 중간 · 원래 크기 · 사진 바꾸기 · 지우기</b>가 나와요. 사진 파일을 끌어다 놓거나 붙여넣어도 돼요. 회색 빈 사진 칸이 남아 있으면 저장이 막혀요.</li>
         <li>수정 칸의 <b>올린 날짜</b>(새 글은 오늘 — 네이버·구글에 새 글을 알리는 순서) · <b>블로그 원문 주소</b>(넣으면 글 맨 아래에 「블로그 원문 보기」 단추).</li>
+      </ol>
+    </section>
+
+    <section>
+      <h3>디자인 만들기 <small>템플릿으로 그림 만들기</small></h3>
+      <ol>
+        <li><b>열기</b>: 배너·카드 수정 칸의 사진 아래 「디자인 만들기」, 글 수정 칸의 「디자인 만들기」. 맨 위 <span class="k z" data-zi="palette">디자인 만들기</span>는 새 탭에서 열려 그림 파일로 내려받을 때 써요.</li>
+        <li>왼쪽에서 <b>템플릿</b>(성적 발표·합격 축하·특강 모집·시험 대비·공지·배너 등 15가지)을 고르고, 글자는 <b>두 번 눌러</b> 고쳐요. 끌면 옮겨지고 모서리를 끌면 크기가 바뀌어요.</li>
+        <li><b>글자 · 사진 · 도형 · 배경</b> 칸에서 더 넣을 수 있어요. 사진은 끌어다 놓거나 붙여넣어도 돼요.</li>
+        <li><b>홈페이지에 넣기</b>를 누르면 그 자리에 그림이 들어가요. 그다음 <span class="k green z" data-zi="save">저장하기</span>를 눌러야 홈페이지에 올라가요.</li>
+        <li>만든 디자인은 「내 디자인」에 저절로 남아 다시 고칠 수 있어요. <b>그 컴퓨터의 그 브라우저에만</b> 남으니, 옮기려면 「파일로 저장」하세요.</li>
       </ol>
     </section>
 
@@ -751,6 +765,7 @@
       }
     }
     if(e.data.type==='zest-article-open'&&articleById(e.data.id)){editShown(e.data.id);}
+    if(e.data.type==='zest-design-open')designForArticle();
     if(e.data.type==='zest-box'){designSel={box:e.data.box,img:e.data.img};paintDesign();}
     if(e.data.type==='zest-need-article'){var a=articleById(e.data.id);if(a)$('frame').contentWindow.postMessage({type:'zest-article',article:a},location.origin);}
   });
@@ -820,6 +835,7 @@
   //  맨 위: 저장하기 Save · 되돌리기 Undo2 · 상장 만들기 Award · 메일함 Mail · 사용법 BookOpen(매니징 「설명서」) · 로그아웃 LogOut(매니징 계정 메뉴) · PC Monitor · 휴대폰 Smartphone
   //  사용법 창: 닫기 X
   var ZICON={
+    palette:'<path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.5a2 2 0 0 0-1.4 3.4A1.5 1.5 0 0 1 13 22z"/><path d="M7 12h.01M9 7.5h.01M14 6.5h.01M17.5 10h.01"/>',
     edit:'<path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
     article:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     del:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
@@ -993,6 +1009,7 @@
         });
         pic.appendChild(preview);
         var acts=el('div',{'class':'acts'},[el('label',{},[document.createTextNode(it[f.key]?'사진 바꾸기':'사진 올리기'),input])]);
+        if(f.key==='image')acts.appendChild(el('button',{type:'button',text:'디자인 만들기',title:'템플릿을 골라 그림을 만들어 이 사진 칸에 넣기',on:{click:function(){openDesign(name==='banners'?'banner':'card',function(u){it[f.key]=u;changed(name);renderPanel();});}}}));
         if(it[f.key])acts.appendChild(el('a',{href:imgSrc(it[f.key]),download:downloadName(it[f.key],sec.title(it)),text:'사진 다운로드'}));
         pic.appendChild(acts);
         box.appendChild(pic);
@@ -1130,7 +1147,7 @@ box.innerHTML='<div style="font-size:13px;color:var(--muted);margin-bottom:4px">
     var grid=el('div',{'class':'boxes'},window.ZestBoxes.list.map(function(o){
       var x=b('','insert',o.key);x.title=o.desc;x.innerHTML=o.thumb+'<span>'+o.name+'</span>';return x;
     }));
-    root.appendChild(el('section',{},[el('h3',{text:'디자인 상자 넣기'}),el('p',{'class':'cap',text:s?'고른 상자 바로 아래에 들어가요.':'글에서 넣을 자리를 먼저 누르고 고르세요. 넣은 상자를 누르면 여기에 꾸미기가 나와요.'}),grid]));
+    root.appendChild(el('section',{},[el('h3',{text:'그림 만들어 넣기'}),el('div',{'class':'acts',style:'margin-bottom:18px'},[zbtn('zb','palette','디자인 만들기','템플릿으로 그림을 만들어 글의 커서 아래에 넣기',designForArticle)]),el('h3',{text:'디자인 상자 넣기'}),el('p',{'class':'cap',text:s?'고른 상자 바로 아래에 들어가요.':'글에서 넣을 자리를 먼저 누르고 고르세요. 넣은 상자를 누르면 여기에 꾸미기가 나와요.'}),grid]));
   }
   // 사진 맞춤: 카드·배너 칸 크기는 고정, 사진을 어떻게 넣을지만 고른다
   // 홈페이지 index.html 의 fitStyle 과 같은 규칙으로 그린다
@@ -1227,6 +1244,25 @@ box.innerHTML='<div style="font-size:13px;color:var(--muted);margin-bottom:4px">
     paint();
     return wrap;
   }
+  function designForArticle(){
+    var da=frameArticle;
+    openDesign('article',function(u){if(frameArticle===da)send({type:'zest-tool',cmd:'putImage',value:u});else toast('글이 바뀌어서 그림을 넣지 못했어요. 「내 디자인」에 남아 있어요.','err');});
+  }
+  // 디자인 만들기(design.html)를 이 화면 위에 띄운다 — 「홈페이지에 넣기」를 누르면 그림(dataURL)을 done 으로 넘긴다. 저장은 평소 저장하기와 같다(images/edit-… 로 올라감)
+  var designWin=null;
+  function openDesign(kind,done){
+    if(designWin)return;
+    var f=el('iframe',{'class':'designwin',src:'design.html?host=1&for='+kind,title:'디자인 만들기'}),back=document.activeElement;
+    designWin={f:f,done:done,back:back};document.body.appendChild(f);document.body.style.overflow='hidden';
+    f.addEventListener('load',function(){f.contentWindow.focus();});
+  }
+  window.addEventListener('message',function(e){
+    if(!designWin||e.origin!==location.origin||e.source!==designWin.f.contentWindow||!e.data)return;
+    var d=e.data,w=designWin,ok=d.type==='zest-design-done'&&typeof d.url==='string'&&/^data:image\/(png|jpeg);base64,/.test(d.url);
+    if(!ok&&d.type!=='zest-design-close')return;
+    designWin=null;w.f.remove();document.body.style.overflow='';if(w.back&&w.back.isConnected)w.back.focus({preventScroll:true});
+    if(ok){w.done(d.url);toast('그림을 넣었어요. 「저장하기」를 눌러야 홈페이지에 올라가요.');}
+  });
   function goArticle(id){
     if(tab!=='articles')articleBack={tab:tab,editing:editing};
     var k=(data.articles||[]).map(function(a){return a.id;}).indexOf(id);

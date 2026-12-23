@@ -234,7 +234,7 @@ main{max-width:var(--maxw);margin:0 auto;padding:20px 16px 56px}
 
   // 편집기(관리자 미리보기 전용)는 따로 둔다 — 홈페이지 방문자는 받지 않게. 고치면 아래 V 를 올린다(브라우저가 옛 파일을 쓰지 않게).
   function startEditor(){
-    var V='20261223';
+    var V='20261223b';
     var l=document.createElement('link');l.rel='stylesheet';l.href='admin/post-editor.css?v='+V;document.head.appendChild(l);
     function load(src,next){
       var x=document.createElement('script');x.src=src+'?v='+V;x.onload=next;

@@ -482,6 +482,8 @@ window.ZestPostEditor=function(host){
   // 오른쪽 「디자인 도구」 칸에서 온 일
   function runTool(cmd,v){
     if(cmd==='insert')insertBox(v);
+    // 「디자인 만들기」에서 완성한 그림 — 관리자 화면이 zest-design-open 을 받아 창을 띄우고 돌려준다
+    else if(cmd==='putImage'){if(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(String(v)))putImages([v]);}
     else if(cmd==='imgWidth')imgWidth(+v);
     else if(cmd==='imgAlt'){if(selImg){selImg.alt=String(v);clearTimeout(commitTimer);commitTimer=setTimeout(commit,500);notify();}}
     else boxCmd(cmd,v);
@@ -716,6 +718,7 @@ window.ZestPostEditor=function(host){
   var bLink=btn(ic('link'),'링크 (Ctrl+K)',linkPop);
   btn(ic('hr'),'가로 구분선',function(){insertBlock('<hr>');});
   btn(ic('image')+'사진','사진 넣기 (여러 장 가능)',function(){pickImage(putImages,true);});
+  btn(ic('image')+'디자인 만들기','템플릿으로 그림을 만들어 커서 아래에 넣기',function(){window.parent.postMessage({type:'zest-design-open'},location.origin);});
   btn(ic('box')+'디자인 상자'+car,'커서 아래에 디자인 상자 넣기',function(b){menuPop(b,BOXES.map(function(o){return [o.key,o.name];}),null,insertBox);});
 
   function cmdState(c){try{return document.queryCommandState(c);}catch(e){return false;}}
