@@ -103,12 +103,52 @@
     .zb.zb-save:not(:disabled):hover{background:#237032;border-color:#237032}
   }
   .dirty{font-size:14px;font-weight:800;color:var(--red)}
-  .main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0;min-width:0}
+  /* 오른쪽 칸 너비 = 스플리터(#splitter)로 끌어 바꾼다 — 고른 값은 --panel-w, 창이 좁으면 미리보기가 420px 은 남게 --pw 에서 줄인다 */
+  .main{--pw:min(var(--panel-w,400px),max(320px,100vw - 420px));position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--pw);min-height:0;min-width:0}
+  .splitter{position:absolute;top:0;bottom:0;right:calc(var(--pw) - 6px);width:12px;z-index:4;cursor:col-resize;touch-action:none;outline:0}
+  .splitter::before{content:"";position:absolute;top:0;bottom:0;left:5px;width:2px;background:transparent;transition:background-color .12s ease}
+  .splitter::after{content:"";position:absolute;top:50%;left:3px;width:6px;height:44px;margin-top:-22px;border-radius:3px;background:#b9b1a0;transition:background-color .12s ease}
+  .splitter:focus-visible::before,.splitter:focus-visible::after,.splitting .splitter::before,.splitting .splitter::after{background:var(--gold)}
+  @media (hover:hover){.splitter:hover::before,.splitter:hover::after{background:var(--gold)}}
+  /* 끄는 동안 — 미리보기(iframe)가 마우스를 가로채지 않게 · 너비가 늦게 따라오지 않게 */
+  .splitting{cursor:col-resize;user-select:none;-webkit-user-select:none}
+  .splitting iframe{pointer-events:none}
+  .splitting .frame-wrap{transition:none}
   .preview{padding:16px;min-height:0;display:flex;justify-content:center;background:#e9e4d8}
   .frame-wrap{width:100%;height:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px -18px rgba(0,0,0,.4);transition:width .2s}
   .frame-wrap.mobile{width:390px}
   .frame-wrap{position:relative}
-  .frame-back{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:14px;padding:9px 16px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);cursor:pointer}
+/* 미리보기가 다른 페이지로 갔을 때 — 머리글을 가리지 않게 아래 가운데에 */
+  .frame-nav{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:8px;max-width:calc(100% - 16px)}
+  .frame-nav button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:14px;padding:10px 16px;white-space:nowrap;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);cursor:pointer}
+  .frame-nav .fn-edit{background:var(--blue)}
+  .frame-nav svg{width:15px;height:15px;flex:none}
+  /* 카드·배너 수정 칸 맨 위 「누르면 열리는 글」 */
+  .artcard{display:flex;align-items:center;gap:10px;border:1px solid var(--z-line);border-radius:12px;padding:12px 14px;margin-bottom:16px;background:var(--z-bg2)}
+  .artcard div{flex:1;min-width:0}
+  .artcard small{display:block;color:var(--z-text2);font-size:12.5px}
+  .artcard b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .artcard .zb{flex:none;background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+  @media (hover:hover){.artcard .zb:hover{background:#3a352a!important;border-color:#3a352a!important;color:#fff!important}}
+  /* 디자인 도구 — 글 편집 오른쪽 칸 (상자 목록 = post-boxes.js) */
+  .dt h3{margin:0 0 8px;font-size:15px}
+  .dt .cap{margin:0 0 10px;font-size:13px;line-height:1.55;color:var(--z-text2)}
+  .dt section + section{margin-top:18px;padding-top:16px;border-top:1px solid var(--z-line)}
+  .dt .boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+  .dt .boxes button{border:1px solid var(--z-line);border-radius:6px;background:#fff;padding:6px 6px 8px;font-size:13px;font-weight:600;color:var(--z-text1)}
+  .dt .boxes svg{display:block;width:100%;height:auto;margin-bottom:5px}
+  .dt .acts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .dt .acts button,.dt .chips button{border:1px solid var(--z-line);border-radius:3px;background:#fff;height:32px;padding:0 10px;font-size:13px;font-weight:500;color:var(--z-text2)}
+  .dt .acts .del{color:var(--z-danger)}
+  .dt .drow{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .dt .drow > span{width:52px;flex:none;font-size:13px;font-weight:600;color:var(--z-text2)}
+  .dt .chips{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0}
+  .dt .chips .c{width:26px;height:26px;padding:0;border-radius:50%;border-color:var(--z-line2)}
+  .dt .chips input[type=color]{width:34px;height:26px;border:1px solid var(--z-line);border-radius:3px;padding:2px;background:#fff}
+  .dt input[type=range]{flex:1;min-width:0;accent-color:var(--ink)}
+  .dt input[type=text]{flex:1;min-width:0;height:34px;border:1px solid var(--z-line2);border-radius:3px;padding:0 9px}
+  @media (hover:hover){.dt button:hover{border-color:var(--z-line2);background-color:var(--z-bg2)}.dt .chips .c:hover{box-shadow:0 0 0 2px var(--z-line2)}}
+  .dt button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
   .frame-wrap iframe{width:100%;height:100%;border:0;display:block}
   .panel{background:var(--paper);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
   .tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -247,6 +287,7 @@
     .topbar h1{flex:1 0 100%}
     .dirty{flex:1 0 100%;order:9}
     .main{grid-template-columns:minmax(0,1fr);grid-template-rows:60vh auto}
+    .splitter{display:none}
     .panel{border-left:0;border-top:1px solid var(--line)}
     .panel-body{overflow:visible}
     .preview{padding:8px}
@@ -309,14 +350,18 @@
     <button class="zb" type="button" id="helpBtn" data-zi="help">사용법</button>
     <button class="zb" type="button" id="logoutBtn" data-zi="logout">로그아웃</button>
   </header>
-  <div class="main">
+  <div class="main" id="mainBox">
     <div class="preview">
       <div class="frame-wrap" id="frameWrap">
-        <button type="button" class="frame-back hidden" id="frameBack">← 홈페이지 미리보기로</button>
+        <div class="frame-nav hidden" id="frameNav">
+          <button type="button" class="fn-edit hidden" id="frameEdit" data-zi="edit">이 글 고치기</button>
+          <button type="button" id="frameBack">← 홈페이지 미리보기로</button>
+        </div>
         <iframe id="frame" title="홈페이지 미리보기"></iframe>
       </div>
     </div>
-    <aside class="panel">
+    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="미리보기와 수정 칸 너비 조절" aria-controls="editPanel" tabindex="0" title="끌어서 너비 조절 · 두 번 누르면 처음 너비로"></div>
+    <aside class="panel" id="editPanel">
       <nav class="tabs" role="tablist">
         <button type="button" role="tab" data-tab="banners" aria-selected="true">메인 배너</button>
         <button type="button" role="tab" data-tab="posts" aria-selected="false">공지 카드</button>
@@ -344,6 +389,7 @@
         <li><span class="k z" data-zi="mail">메일함</span> 원장·관리자·행정·개발팀에게만 보여요. 새 창에서 <b>@zestedu.co.kr</b> 메일을 받고 보내요. 홈페이지 <b>레벨테스트 예약</b>도 여기 받은편지함에 한 통씩 들어와요. 빨간 숫자 = 안 읽은 메일 수.</li>
         <li><span class="k z" data-zi="help">사용법</span> 이 창 · <span class="k z" data-zi="logout">로그아웃</span> 저장 안 한 수정이 있으면 한 번 더 물어요.</li>
         <li class="on-pc"><span class="k z" data-zi="pc">PC</span> <span class="k z" data-zi="phone">휴대폰</span> 미리보기를 PC 폭·휴대폰 폭으로 바꿔 봐요.</li>
+        <li class="on-pc">미리보기와 수정 칸 <b>사이 손잡이</b>를 좌우로 끌면 너비가 바뀌어요. 두 번 누르면 처음 너비로 돌아가요.</li>
       </ul>
     </section>
 
@@ -355,7 +401,7 @@
         <li>수정 칸에서 사진·글자를 고치면 미리보기에 바로 보여요. 다 고쳤으면 <span class="k">완료</span> 또는 「← 목록으로」.</li>
         <li>맨 위 <span class="k save" data-zi="save">저장하기</span>를 누르세요. 1~2분 뒤 홈페이지에 반영돼요.</li>
       </ol>
-      <p class="sub">미리보기에서 단추가 아닌 곳을 누르면 실제 홈페이지처럼 이동해요(글·강사 프로필). 다른 페이지로 갔으면 미리보기 위 「← 홈페이지 미리보기로」로 돌아와요.</p>
+      <p class="sub">미리보기에서 단추가 아닌 곳을 누르면 실제 홈페이지처럼 이동해요(글·강사 프로필). 다른 페이지로 갔으면 미리보기 아래 「← 홈페이지 미리보기로」로 돌아와요.</p>
     </section>
 
     <section>
@@ -379,10 +425,11 @@
     <section>
       <h3>글 <small>카드·배너를 누르면 열리는 글</small></h3>
       <ol>
-        <li><b>열기</b>: 목록의 <span class="k z" data-zi="article">글</span>을 누르세요(글이 연결된 배너·카드에만 있어요). 미리보기에서 카드·배너를 눌러 글로 들어간 뒤, 글 <span class="on-pc">위에 마우스를 올리면 나오는</span><span class="on-ph">왼쪽 위</span> 「눌러서 수정」도 돼요. 카드·배너에 연결 안 된 글(프로그램 소개 등)은 「공지 카드」 탭 맨 아래 「📄 카드·배너에 연결 안 된 글」에 있어요.</li>
+        <li><b>열기</b>: 배너·카드 수정 칸 맨 위 <span class="k z" data-zi="edit">본문 고치기</span>, 목록의 <span class="k z" data-zi="article">글</span>, 또는 미리보기에서 글로 들어간 뒤 아래쪽 <span class="k pill">이 글 고치기</span>. 카드·배너에 연결 안 된 글(프로그램 소개 등)은 「공지 카드」 탭 맨 아래 「📄 카드·배너에 연결 안 된 글」에 있어요.</li>
         <li><b>새 글</b>: 글이 없는 배너·카드의 수정 칸에서 <span class="k">✏️ 새 글 쓰고 연결하기</span> → 카드 제목·사진을 가져온 새 글이 열리고 저절로 연결돼요.</li>
         <li>글을 열면 <span class="on-pc">왼쪽</span><span class="on-ph">위</span> 미리보기가 글 화면으로 바뀌어요. 글자를 바로 눌러 고치세요. 본문 맨 위 큰 제목이 글 제목이 돼요.</li>
-        <li>위쪽 도구 막대: <b>↶ 되돌리기 · 글씨체 · 크기 · 굵게 · 색 · 형광펜 · 정렬 · 목록 · 소제목 · 링크 · 구분선 · 📷 사진 · 🧩 디자인 상자 · 서식 지우기</b>.</li>
+        <li><b>위 도구 막대</b>(글자 꾸미기): 실행취소 · 문단 모양 · 글씨체 · 크기 · 굵게 · 글자색 · 형광펜 · 서식 초기화 · 정렬 · 줄간격 · 목록 · 들여쓰기 · 링크 · 구분선 · 사진. 아이콘에 마우스를 올리면 이름이 나와요.</li>
+        <li><b>디자인 도구</b>(수정 칸): 글에서 자리를 누르고 상자 그림을 누르면 그 아래에 들어가요. 들어간 상자를 누르면 <b>위아래 옮기기 · 복제 · 칸 더하기/빼기 · 배경 · 테두리 · 모서리 · 여백</b>을 바꿀 수 있어요. 엑셀 표를 복사해 붙여넣으면 표 상자가 돼요.</li>
         <li>사진을 누르면 <b>작게 · 중간 · 원래 크기 · 사진 바꾸기 · 지우기</b>가 나와요. 사진 파일을 끌어다 놓거나 붙여넣어도 돼요. 회색 빈 사진 칸이 남아 있으면 저장이 막혀요.</li>
         <li>수정 칸의 <b>올린 날짜</b>(새 글은 오늘 — 네이버·구글에 새 글을 알리는 순서) · <b>블로그 원문 주소</b>(넣으면 글 맨 아래에 「블로그 원문 보기」 단추).</li>
       </ol>
@@ -414,6 +461,7 @@
 
 <div class="toast hidden" id="toast"></div>
 
+<script src="post-boxes.js?v=20261223"></script>
 <script>
 (function(){
   var BRANCH='main';
@@ -480,6 +528,7 @@
       thumb:function(it){var m=/<img[^>]+src="([^"]+)"/.exec(it.html||'');return m?m[1].replace(/&amp;/g,'&'):'';},
       fields:[
         {key:'_note',type:'articleNote'},
+        {key:'_design',type:'design'},
         {key:'date',label:'올린 날짜',type:'date',hint:'새 글은 오늘 날짜가 자동으로 들어가요. 네이버·구글에 새 글을 알리는 목록(RSS)에서 이 날짜 순으로 보여요.'},
         {key:'blog',label:'블로그 원문 주소 (선택)',type:'text',hint:'넣으면 글 맨 아래에 「블로그 원문 보기」 버튼이 생겨요.'}
       ],
@@ -493,7 +542,7 @@
     var esc=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
     return (img?'<div class="panel"><img src="'+esc(img)+'" alt=""></div>':'')+
       '<article class="article"><span class="eyebrow">작은 제목 (분류)</span><h1>'+esc(title||'제목')+'</h1>'+
-      '<div class="lead"><p>여기에 내용을 쓰세요. 위 도구 막대로 글씨체·크기·색·사진·디자인 상자를 넣을 수 있어요.</p></div></article>';
+      '<div class="lead"><p>여기에 내용을 쓰세요.</p></div></article>';
   }
   // 글 제목: 저장된 제목이 있으면 그것, 없으면 본문 첫 큰 제목(h1)
   function h1Text(html){
@@ -660,8 +709,18 @@
     if(!loc)return;
     var isHome=/\/(index\.html)?$/.test(loc.pathname),isEdit=/[?&]edit=1/.test(loc.search);
     if(isHome&&!isEdit&&previewKey==='home'){frameReady=false;$('frame').src='../index.html?edit=1'+loc.hash;return;}
-    $('frameBack').classList.toggle('hidden',isEdit);
+    $('frameNav').classList.toggle('hidden',isEdit);
+    var pid=/\/post(\.html)?$/.test(loc.pathname)&&new URLSearchParams(loc.search).get('id')||'';
+    frameArticle=pid&&articleById(pid)?pid:'';
+    $('frameEdit').classList.toggle('hidden',!frameArticle);
   });
+  var frameArticle='';   // 미리보기가 (편집이 아닌) 글 화면일 때 그 글
+  // 미리보기에서 보고 있는 글을 편집으로 연다 — 「이 글 고치기」 · 글 위 「눌러서 수정」
+  function editShown(id){
+    var before=previewKey;goArticle(id);
+    if(previewKey===before)$('frameBack').click();   // 고치던 글을 링크로 다시 연 경우 — 주소가 그대로라 새로 연다
+  }
+  $('frameEdit').addEventListener('click',function(){if(articleById(frameArticle))editShown(frameArticle);});
   $('frameBack').addEventListener('click',function(){
     frameReady=false;
     var a=previewKey.indexOf('post:')===0?previewKey.slice(5):'';
@@ -674,7 +733,7 @@
     var a=tab==='articles'&&editing>=0&&data.articles[editing];
     var k=a?'post:'+a.id:'home';
     if(k===previewKey)return;
-    previewKey=k;frameReady=false;
+    previewKey=k;frameReady=false;designSel={box:null,img:null};
     $('frame').src=a?'../post.html?id='+encodeURIComponent(a.id)+'&edit=1':'../index.html?edit=1';
   }
   window.addEventListener('message',function(e){
@@ -683,13 +742,16 @@
     if(e.data.type==='zest-edit'){openItem(e.data.section,e.data.index,narrow());showPanel();}
     if(e.data.type==='zest-add'&&SECTIONS[e.data.section]){addItem(e.data.section,narrow());showPanel();}
     if(e.data.type==='zest-article-edit'){
-      var ea=articleById(e.data.id);
-      if(ea&&typeof e.data.html==='string'&&ea.html!==e.data.html){
-        var h0=h1Text(ea.html),h1=h1Text(e.data.html);ea.html=e.data.html;if(h1&&h1!==h0)ea.title=h1;updateDirty();
+      var ea=articleById(e.data.id),nh=e.data.html;
+      // 이미 저장한 새 사진은 올라간 주소로 — 편집 화면에는 아직 원본이 남아 있어, 그대로 받으면 저장할 때마다 같은 사진이 또 올라간다
+      if(typeof nh==='string'&&nh.indexOf('data:image/')>=0)Object.keys(uploads).forEach(function(u){if(nh.indexOf(u)>=0)nh=nh.split(u).join(uploads[u]);});
+      if(ea&&typeof nh==='string'&&ea.html!==nh){
+        var h0=h1Text(ea.html),h1=h1Text(nh);ea.html=nh;if(h1&&h1!==h0)ea.title=h1;updateDirty();
         var tt=document.querySelector('#panelBody [data-article-title]');if(tt)tt.textContent=ea.title;
       }
     }
-    if(e.data.type==='zest-article-open'&&articleById(e.data.id)){goArticle(e.data.id);}
+    if(e.data.type==='zest-article-open'&&articleById(e.data.id)){editShown(e.data.id);}
+    if(e.data.type==='zest-box'){designSel={box:e.data.box,img:e.data.img};paintDesign();}
     if(e.data.type==='zest-need-article'){var a=articleById(e.data.id);if(a)$('frame').contentWindow.postMessage({type:'zest-article',article:a},location.origin);}
   });
   [].forEach.call(document.querySelectorAll('[data-device]'),function(b){
@@ -698,6 +760,45 @@
       $('frameWrap').classList.toggle('mobile',b.getAttribute('data-device')==='mobile');
     });
   });
+
+  // ---------- 스플리터(splitter) — 미리보기와 오른쪽 칸 너비 조절 ----------
+  // 끌기 · 화살표 키(←→) · 두 번 누르면 처음 너비(400px). 고른 너비는 이 브라우저에 기억한다. 900px 이하는 위아래 배치라 숨긴다.
+  (function(){
+    var KEY='zest-admin-panel-w',DEF=400,MIN=320,main=$('mainBox'),bar=$('splitter'),drag=null;
+    function max(){return Math.max(MIN,window.innerWidth-420);}   // CSS .main 의 --pw 와 같은 기준
+    function now(){return Math.round($('editPanel').getBoundingClientRect().width);}
+    function set(w){
+      w=Math.round(Math.min(max(),Math.max(MIN,w)));
+      main.style.setProperty('--panel-w',w+'px');aria(w);return w;
+    }
+    function aria(w){bar.setAttribute('aria-valuemin',MIN);bar.setAttribute('aria-valuemax',max());bar.setAttribute('aria-valuenow',w);}
+    function save(w){try{localStorage.setItem(KEY,String(w));}catch(e){}}
+    var saved=NaN;try{saved=parseInt(localStorage.getItem(KEY),10);}catch(e){}
+    if(saved>=MIN)main.style.setProperty('--panel-w',saved+'px');
+    function sync(){aria(Math.min(max(),parseInt(main.style.getPropertyValue('--panel-w'),10)||DEF));}
+    sync();window.addEventListener('resize',sync);
+    bar.addEventListener('pointerdown',function(e){
+      if(e.button!==0||drag)return;
+      e.preventDefault();bar.focus({preventScroll:true});
+      drag={id:e.pointerId,x:e.clientX,w:now(),last:null};
+      try{bar.setPointerCapture(e.pointerId);}catch(err){}
+      document.body.classList.add('splitting');
+    });
+    bar.addEventListener('pointermove',function(e){
+      if(drag&&e.pointerId===drag.id&&(drag.last!==null||e.clientX!==drag.x))drag.last=set(drag.w+drag.x-e.clientX);
+    });
+    function end(e){
+      if(!drag||e.pointerId!==drag.id)return;
+      if(drag.last!==null)save(drag.last);
+      drag=null;document.body.classList.remove('splitting');
+    }
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){bar.addEventListener(t,end);});
+    bar.addEventListener('dblclick',function(){save(set(DEF));});
+    bar.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowLeft'?20:e.key==='ArrowRight'?-20:0;
+      if(d){e.preventDefault();save(set(now()+d));}
+    });
+  })();
 
   // ---------- 오른쪽 편집 칸 ----------
   [].forEach.call(document.querySelectorAll('[data-tab]'),function(b){
@@ -870,9 +971,16 @@
     var back=function(){if(name==='articles'){tab=articleBack.tab;editing=articleBack.editing;if(!(editing>=0&&(data[tab]||[])[editing]))editing=-1;}else editing=-1;renderPanel();};
     var backLabel=name==='articles'&&articleBack.editing>=0&&(data[articleBack.tab]||[])[articleBack.editing]?'← '+SECTIONS[articleBack.tab].label+' 수정으로 돌아가기':'← 목록으로';
     body.appendChild(el('button',{type:'button','class':'back',text:backLabel,on:{click:back}}));
+    var linked=name==='articles'?'':linkedArticle(it);
+    if(linked){
+      body.appendChild(el('div',{'class':'artcard'},[
+        el('div',{},[el('small',{text:'누르면 열리는 글'}),el('b',{text:articleTitle(articleById(linked))})]),
+        zbtn('zb','edit','본문 고치기','이 '+sec.label+'를 눌렀을 때 열리는 글의 내용을 고치기',function(){goArticle(linked);if(narrow())window.scrollTo({top:0,behavior:'smooth'});})
+      ]));
+    }
     sec.fields.forEach(function(f){
       var box=el('div',{'class':'field'});
-      box.appendChild(el('label',{text:f.label}));
+      if(f.label)box.appendChild(el('label',{text:f.label}));
       if(f.type==='image'){
         var pic=el('div',{'class':'photo'});
         var preview=it[f.key]?el('img',{src:imgSrc(it[f.key]),alt:''}):el('div',{'class':'none',text:'사진 없음'});
@@ -889,8 +997,10 @@
         pic.appendChild(acts);
         box.appendChild(pic);
       }else if(f.type==='articleNote'){
-        box.innerHTML='<div style="font-size:13px;color:var(--muted);margin-bottom:4px">제목 (본문 맨 위 큰 글씨에서 고쳐요)</div><div data-article-title style="font-size:18px;font-weight:800;margin-bottom:12px"></div><div class="tip" style="margin:0"><b>본문은 <span class="on-pc">왼쪽</span><span class="on-ph">위</span> 미리보기에서 바로 고쳐요.</b><br>글자를 눌러 고치고, 위쪽 도구 막대로 <b>글씨체 · 크기 · 색 · 형광펜 · 정렬 · 목록 · 사진 · 디자인 상자</b>를 넣어요. 사진을 누르면 크기 바꾸기·바꾸기·지우기가 나와요.<br>다 고치면 맨 위 <b>「저장하기」</b>.</div>';
+box.innerHTML='<div style="font-size:13px;color:var(--muted);margin-bottom:4px">제목 (본문 맨 위 큰 글씨에서 고쳐요)</div><div data-article-title style="font-size:18px;font-weight:800;margin-bottom:12px"></div><div class="tip" style="margin:0"><b>본문은 <span class="on-pc">왼쪽</span><span class="on-ph">위</span> 화면에서 글자를 바로 눌러 고쳐요.</b><br>글자 꾸미기는 그 위 도구 막대, 상자는 아래 디자인 도구에서. 다 고치면 맨 위 <b>「저장하기」</b>.</div>';
         box.querySelector('[data-article-title]').textContent=articleTitle(it);
+      }else if(f.type==='design'){
+        box.className='field dt';box.id='designTools';paintDesign(box);
       }else if(f.type==='date'){
         var dt=el('input',{type:'date'});dt.value=it[f.key]||'';
         dt.addEventListener('change',function(){it[f.key]=dt.value;changed(name);});
@@ -969,6 +1079,58 @@
       el('button',{type:'button','class':'btn btn-danger',text:'이 '+sec.label+' 삭제',on:{click:function(){removeItem(name,idx);}}}),
       el('button',{type:'button','class':'btn',text:'완료',on:{click:back}})
     ]));
+  }
+  // ---------- 디자인 도구 (글 편집 오른쪽 칸) ----------
+  // 상자 넣기 · 고른 상자 꾸미기. 실제로 글을 바꾸는 것은 미리보기 안 post-editor.js — 여기서는 시키기만 한다(zest-tool).
+  var designSel={box:null,img:null};
+  function paintDesign(host){
+    var root=host||$('designTools');if(!root)return;
+    var act=document.activeElement;
+    // 사진 설명을 적거나 크기를 끄는 중이면 다시 그리지 않는다(칸이 사라져 끊긴다)
+    if(!host&&designSel.img&&root.contains(act)&&act.hasAttribute('data-live'))return;
+    root.innerHTML='';
+    function tool(cmd,v){return function(){send({type:'zest-tool',cmd:cmd,value:v});};}
+    function b(text,cmd,v,cls){return el('button',{type:'button','class':cls||'',text:text,on:{mousedown:function(e){e.preventDefault();},click:tool(cmd,v)}});}
+    function drow(label,kids){return el('div',{'class':'drow'},[el('span',{text:label})].concat(kids));}
+    function colors(key,list,none){
+      var pick=el('input',{type:'color',value:'#f3ede1',title:'다른 색 고르기','aria-label':'다른 색 고르기'});
+      pick.addEventListener('change',function(){send({type:'zest-tool',cmd:'skin',value:[key,pick.value]});});
+      return el('div',{'class':'chips'},list.map(function(c){
+        var x=b('','skin',[key,c[0]],'c');x.style.background=c[0];x.title=c[1];x.setAttribute('aria-label',c[1]);return x;
+      }).concat([b(none[1],'skin',[key,none[0]]),pick]));
+    }
+    function chips(key,list){return el('div',{'class':'chips'},list.map(function(o){return b(o[1],'skin',[key,o[0]]);}));}
+    var s=designSel.box,im=designSel.img;
+    if(im){
+      var val=el('span',{text:im.width+'%',style:'width:42px;text-align:right'}),rg=el('input',{type:'range',min:'20',max:'100',step:'5','data-live':'','aria-label':'사진 크기'});rg.value=im.width;
+      rg.addEventListener('input',function(){val.textContent=rg.value+'%';});
+      rg.addEventListener('change',function(){send({type:'zest-tool',cmd:'imgWidth',value:rg.value});});
+      var alt=el('input',{type:'text','data-live':'',placeholder:'예) 김○후 1등급 상장','aria-label':'사진 설명'});alt.value=im.alt;
+      alt.addEventListener('input',function(){send({type:'zest-tool',cmd:'imgAlt',value:alt.value});});
+      root.appendChild(el('section',{},[el('h3',{text:'고른 사진'}),drow('크기',[rg,val]),drow('설명',[alt]),el('span',{'class':'hint',text:'설명은 화면엔 안 보이고 검색·음성 안내에 쓰여요. 사진 바꾸기·지우기는 사진 위 검은 도구에 있어요.'})]));
+    }
+    if(s){
+      var row=s.table?'줄':'칸';
+      var acts=[b('↑ 위로','up'),b('↓ 아래로','down'),b('복제','copy'),b('아래에 글 쓰기','line')];
+      if(s.items)acts.push(b('+ '+row+' 더하기','add'),b('− '+row+' 빼기','remove'));
+      if(s.table)acts.push(b('+ 세로 줄','colAdd'),b('− 세로 줄','colDel'));
+      acts.push(b('상자 지우기','del',null,'del'));
+      root.appendChild(el('section',{},[
+        el('h3',{text:'고른 상자 — '+s.name}),
+        el('div',{'class':'acts'},acts),
+        drow('배경',[colors('bg',[['#ffffff','흰색'],['#faf7f1','크림'],['#f6ecec','분홍'],['#fff8d6','노랑'],['#eaf3ec','초록'],['#eaf1fb','파랑'],['#1c1a15','검정']],['transparent','없음'])]),
+        drow('테두리',[colors('border',[['#ddd5c3','베이지'],['#9c7c3c','금색'],['#7d2f36','와인'],['#2d5a4c','초록'],['#24497a','남색'],['#1c1a15','검정']],['none','없음'])]),
+        drow('모서리',[chips('radius',[['0','각지게'],['8px','조금'],['18px','둥글게'],['32px','많이']])]),
+        drow('안 여백',[chips('pad',[['10px 12px','좁게'],['20px','보통'],['34px 28px','넓게']])]),
+        drow('위아래',[chips('space',[['8px','붙이기'],['24px','보통'],['48px','띄우기']])]),
+        drow('글 정렬',[chips('align',[['left','왼쪽'],['center','가운데'],['right','오른쪽']])]),
+        el('div',{'class':'acts',style:'margin:12px 0 0'},[b('↺ 처음 모양으로','skin',['reset',''])])
+      ]));
+    }
+    var grid=el('div',{'class':'boxes'},window.ZestBoxes.list.map(function(o){
+      var x=b('','insert',o.key);x.title=o.desc;x.innerHTML=o.thumb+'<span>'+o.name+'</span>';return x;
+    }));
+    root.appendChild(el('section',{},[el('h3',{text:'디자인 상자 넣기'}),el('p',{'class':'cap',text:s?'고른 상자 바로 아래에 들어가요.':'글에서 넣을 자리를 먼저 누르고 고르세요. 넣은 상자를 누르면 여기에 꾸미기가 나와요.'}),grid]));
   }
   // 사진 맞춤: 카드·배너 칸 크기는 고정, 사진을 어떻게 넣을지만 고른다
   // 홈페이지 index.html 의 fitStyle 과 같은 규칙으로 그린다
@@ -1151,7 +1313,7 @@
       }
     }
     var btn=$('saveBtn');btn.disabled=true;$('saveLabel').textContent='저장 중…';
-    var headSha,baseTree,entries=[],seq=0,st=stamp(),out={};
+    var headSha,baseTree,entries=[],seq=0,st=stamp(),out={},newUp={};
     names.forEach(function(n){out[n]=JSON.parse(JSON.stringify(data[n]));});
     // 1) 다른 사람이 먼저 같은 파일을 고쳤는지 확인
     Promise.all(names.map(function(n){
@@ -1182,7 +1344,7 @@
                 var m2=found[whole],ext2=m2[1]==='jpeg'?'jpg':m2[1],path2='images/edit-'+st+'-'+(++seq)+'.'+ext2;
                 jobs.push(gh('/git/blobs',{method:'POST',body:{content:m2[2],encoding:'base64'}}).then(function(b){
                   entries.push({path:path2,mode:'100644',type:'blob',sha:b.sha});
-                  o[key]=o[key].split(whole).join('/'+path2);
+                  o[key]=o[key].split(whole).join('/'+path2);newUp[whole]='/'+path2;
                 }));
               });
             }else if(typeof v==='string'&&v.indexOf('data:image/')===0){
@@ -1209,6 +1371,7 @@
     }).then(function(commit){
       return gh('/git/refs/heads/'+BRANCH,{method:'PATCH',body:{sha:commit.sha,force:false}});
     }).then(function(){
+      Object.keys(newUp).forEach(function(u){uploads[u]=newUp[u];});
       return Promise.all(names.map(loadSection));
     }).then(function(){
       names.forEach(pushSection);renderPanel();updateDirty();

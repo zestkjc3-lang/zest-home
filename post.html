@@ -120,31 +120,16 @@ main{max-width:var(--maxw);margin:0 auto;padding:20px 16px 56px}
   :where(:is(#content:not(.legacy),#content .zbox) .article) h3:not([class]){font-size:18px;font-weight:800;color:var(--ink);margin:22px 0 8px}
   .empty-msg{padding:60px 20px;text-align:center;color:var(--muted);line-height:1.8}
 
-  /* ---- 관리자 미리보기 편집 모드 ---- */
-  body.editing header{position:static}
-  body.editing #content{outline:none;min-height:300px}
-  body.editing #content:focus-within{outline:2px dashed rgba(47,111,237,.35);outline-offset:6px;border-radius:12px}
-  body.editing #content img{cursor:pointer}
-  body.editing #content img.sel{outline:3px solid #2f6fed;outline-offset:2px}
-  #tb{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #e3e0d8;box-shadow:0 6px 16px -12px rgba(0,0,0,.35);padding:8px 10px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-family:Pretendard,sans-serif}
-  #tb .grp{display:flex;gap:2px;align-items:center;padding-right:6px;margin-right:4px;border-right:1px solid #ece8de}
-  #tb .grp:last-child{border-right:0}
-  #tb button,#tb select{height:32px;min-width:32px;border:1px solid transparent;background:#fff;border-radius:8px;font:600 13.5px Pretendard,sans-serif;color:#1c1a15;padding:0 7px;cursor:pointer}
-  #tb button:hover,#tb select:hover{background:#f3f1ea;border-color:#e3e0d8}
-  #tb select{border-color:#e3e0d8}
-  #tb .ic{font-size:15px}
-  #tb .wide{padding:0 10px}
-  .pop{position:absolute;z-index:40;background:#fff;border:1px solid #e3e0d8;border-radius:12px;box-shadow:0 14px 30px -12px rgba(0,0,0,.35);padding:10px;font-family:Pretendard,sans-serif}
-  .pop .sw{display:grid;grid-template-columns:repeat(6,26px);gap:6px}
-  .pop .sw button{width:26px;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.12);cursor:pointer;padding:0}
-  .pop .menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:8px;font:600 14px Pretendard,sans-serif;cursor:pointer;color:#1c1a15}
-  .pop .menu button small{display:block;font-weight:500;color:#8b8574;font-size:12px}
-  .pop .menu button:hover{background:#f3f1ea}
-  .pop .lbl{font-size:12px;color:#8b8574;margin:0 0 6px;font-weight:700}
-  #imgTools{position:absolute;z-index:35;display:flex;gap:4px;background:#1c1a15;border-radius:10px;padding:5px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
-  #imgTools button{border:0;background:transparent;color:#fff;font:700 12.5px Pretendard,sans-serif;padding:6px 9px;border-radius:7px;cursor:pointer}
-  #imgTools button:hover{background:rgba(255,255,255,.15)}
-  .edit-hint{max-width:var(--maxw);margin:10px auto 0;padding:0 16px;font:500 13px Pretendard,sans-serif;color:#8b8574}
+  /* 표 · 단추 (편집기 「디자인 상자」) */
+  :is(#content:not(.legacy),#content .zbox) .ztable{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+  :is(#content:not(.legacy),#content .zbox) .ztable table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6;color:#2a271f}
+  :is(#content:not(.legacy),#content .zbox) .ztable :is(th,td){border:1px solid var(--line);padding:10px 12px;text-align:center;word-break:keep-all}
+  :is(#content:not(.legacy),#content .zbox) .ztable th{background:var(--cream-2);color:var(--ink);font-weight:800}
+  :is(#content:not(.legacy),#content .zbox) .ztable tr:first-child>*{border-top:0}
+  :is(#content:not(.legacy),#content .zbox) .ztable tr:last-child>*{border-bottom:0}
+  :is(#content:not(.legacy),#content .zbox) .ztable tr>:first-child{border-left:0}
+  :is(#content:not(.legacy),#content .zbox) .ztable tr>:last-child{border-right:0}
+  :is(#content:not(.legacy),#content .zbox) .zbtnrow{margin:22px 0}
 </style>
 </head>
 <body>
@@ -247,266 +232,18 @@ main{max-width:var(--maxw);margin:0 auto;padding:20px 16px 56px}
     .then(function(d){if(!fromAdmin)render(((d&&d.items)||[]).filter(function(a){return a.id===id;})[0]);})
     .catch(function(){if(!fromAdmin)render(null);});
 
-  // =====================================================================
-  // 편집기 (관리자 미리보기 전용)
-  // =====================================================================
+  // 편집기(관리자 미리보기 전용)는 따로 둔다 — 홈페이지 방문자는 받지 않게. 고치면 아래 V 를 올린다(브라우저가 옛 파일을 쓰지 않게).
   function startEditor(){
-    document.body.classList.add('editing');
-    var ready=false,notifyTimer=null,lastRange=null;
-    var hint=document.createElement('p');hint.className='edit-hint';
-    hint.textContent='✏️ 아래 글을 바로 눌러서 고치세요. 위 도구 막대로 글씨체·크기·색·사진·디자인 상자를 넣을 수 있어요.';
-    document.querySelector('header').after(hint);
-
-    window.addEventListener('message',function(e){
-      if(e.origin!==origin||e.source!==window.parent||!e.data)return;
-      if(e.data.type!=='zest-article')return;
-      var a=e.data.article;
-      if(!a){render(null);return;}
-      // 쓰는 중에는 본문을 다시 그리지 않는다(커서가 튀지 않게). 처음·다른 글·되돌리기 때만 다시 그린다
-      if(!ready||e.data.force||!current||current.id!==a.id){render(a);enable();ready=true;}
-      else{current=a;updateBlog(a);}
-    });
-    window.parent.postMessage({type:'zest-ready',page:'post',id:id},origin);
-
-    function enable(){
-      content.contentEditable='true';
-      content.spellcheck=false;
+    var V='20261223';
+    var l=document.createElement('link');l.rel='stylesheet';l.href='admin/post-editor.css?v='+V;document.head.appendChild(l);
+    function load(src,next){
+      var x=document.createElement('script');x.src=src+'?v='+V;x.onload=next;
+      x.onerror=function(){content.innerHTML='<div class="article"><div class="empty-msg">글 편집기를 불러오지 못했어요.<br>인터넷 연결을 확인하고 새로고침해 주세요.</div></div>';};
+      document.head.appendChild(x);
     }
-    // ---- 내용이 바뀌면 관리자 화면에 알린다 ----
-    function serialize(){
-      var c=content.cloneNode(true);
-      c.querySelectorAll('.sel').forEach(function(x){x.classList.remove('sel');if(!x.className)x.removeAttribute('class');});
-      c.querySelectorAll('[contenteditable]').forEach(function(x){x.removeAttribute('contenteditable');});
-      return c.innerHTML;
-    }
-    function notify(now){
-      clearTimeout(notifyTimer);
-      var send=function(){if(current)window.parent.postMessage({type:'zest-article-edit',id:current.id,html:serialize()},origin);};
-      if(now)send();else notifyTimer=setTimeout(send,250);
-    }
-    content.addEventListener('input',function(){notify();});
-
-    // ---- 선택 영역 기억 (도구 막대를 눌러도 선택이 사라지지 않게) ----
-    document.addEventListener('selectionchange',function(){
-      var s=window.getSelection();
-      if(s.rangeCount&&content.contains(s.getRangeAt(0).commonAncestorContainer))lastRange=s.getRangeAt(0).cloneRange();
-    });
-    function restore(){
-      content.focus({preventScroll:true});
-      if(lastRange){var s=window.getSelection();s.removeAllRanges();s.addRange(lastRange);}
-    }
-    function exec(cmd,val){
-      restore();
-      document.execCommand('styleWithCSS',false,true);
-      document.execCommand(cmd,false,val==null?null:val);
-      notify();
-    }
-    // 옮겨 온 옛 글에는 새 글 디자인이 꺼져 있으므로, 새로 넣는 상자·사진은 .zbox 로 감싸 새 글 디자인을 받게 한다
-    function boxed(html){return content.classList.contains('legacy')?'<div class="zbox">'+html+'</div><p><br></p>':html;}
-    function insertHTML(html){restore();document.execCommand('insertHTML',false,html);notify();}
-
-    // 글자 크기: 브라우저 기본 명령은 7단계뿐이라, 가장 큰 단계로 적용한 뒤 원하는 px 로 바꾼다
-    function setFontSize(px){
-      exec('fontSize','7');
-      content.querySelectorAll('span[style*="font-size"],font[size="7"]').forEach(function(el){
-        var fs=el.style.fontSize;
-        if(el.tagName==='FONT'||fs==='xxx-large'||fs==='-webkit-xxx-large'){
-          var sp=el;
-          if(el.tagName==='FONT'){sp=document.createElement('span');sp.innerHTML=el.innerHTML;el.replaceWith(sp);}
-          sp.style.fontSize=px+'px';sp.style.lineHeight='1.5';
-        }
-      });
-      notify();
-    }
-    function setBlock(tag,cls){
-      exec('formatBlock',tag);
-      var s=window.getSelection();if(!s.rangeCount)return;
-      var n=s.getRangeAt(0).startContainer;n=n.nodeType===1?n:n.parentNode;
-      var blk=n.closest(tag);
-      if(blk&&content.contains(blk)){if(cls)blk.className=cls;else blk.removeAttribute('class');}
-      notify();
-    }
-
-    // ---- 사진 ----
-    function readImage(file){
-      return new Promise(function(resolve,reject){
-        if(!/^image\/(png|jpeg|webp)$/.test(file.type))return reject(new Error('JPG, PNG, WEBP 사진만 넣을 수 있어요.'));
-        var fr=new FileReader();
-        fr.onerror=function(){reject(new Error('사진을 읽지 못했어요.'));};
-        fr.onload=function(){
-          var url=fr.result,img=new Image();
-          img.onerror=function(){reject(new Error('사진을 열지 못했어요.'));};
-          img.onload=function(){
-            var MAX=1600;
-            if(img.naturalWidth<=MAX&&file.size<=1.2*1024*1024)return resolve(url);
-            var w=Math.min(MAX,img.naturalWidth),h=Math.round(img.naturalHeight*w/img.naturalWidth);
-            var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
-            resolve(file.type==='image/png'?c.toDataURL('image/png'):c.toDataURL('image/jpeg',0.88));
-          };
-          img.src=url;
-        };
-        fr.readAsDataURL(file);
-      });
-    }
-    function pickImage(cb){
-      var inp=document.createElement('input');inp.type='file';inp.accept='image/png,image/jpeg,image/webp';
-      inp.onchange=function(){var f=inp.files&&inp.files[0];if(f)readImage(f).then(cb).catch(function(e){alert(e.message);});};
-      inp.click();
-    }
-    function figureHTML(src){return '<figure class="fig"><img src="'+src+'" alt=""><figcaption>사진 설명 (지워도 돼요)</figcaption></figure><p><br></p>';}
-
-    // 사진을 누르면 크기·바꾸기·지우기 도구
-    var tools=document.createElement('div');tools.id='imgTools';tools.className='hidden';
-    [['작게','40%'],['중간','70%'],['원래 크기','']].forEach(function(o){
-      var b=document.createElement('button');b.type='button';b.textContent=o[0];
-      b.onmousedown=function(e){e.preventDefault();if(selImg){selImg.style.width=o[1];selImg.style.display=o[1]?'block':'';selImg.style.marginLeft=o[1]?'auto':'';selImg.style.marginRight=o[1]?'auto':'';placeTools();notify(true);}};
-      tools.appendChild(b);
-    });
-    var bSwap=document.createElement('button');bSwap.type='button';bSwap.textContent='사진 바꾸기';
-    bSwap.onmousedown=function(e){e.preventDefault();var im=selImg;if(im)pickImage(function(u){im.src=u;notify(true);});};
-    tools.appendChild(bSwap);
-    var bDel=document.createElement('button');bDel.type='button';bDel.textContent='🗑 지우기';
-    bDel.onmousedown=function(e){e.preventDefault();if(!selImg)return;var f=selImg.closest('figure');(f&&content.contains(f)&&f.querySelectorAll('img').length===1?f:selImg).remove();selImg=null;tools.classList.add('hidden');notify(true);};
-    tools.appendChild(bDel);
-    document.body.appendChild(tools);
-    var selImg=null;
-    function placeTools(){
-      if(!selImg)return;var r=selImg.getBoundingClientRect();
-      tools.style.left=(window.scrollX+r.left+8)+'px';tools.style.top=(window.scrollY+r.top+8)+'px';
-    }
-    content.addEventListener('click',function(e){
-      var im=e.target.closest('img');
-      content.querySelectorAll('img.sel').forEach(function(x){x.classList.remove('sel');});
-      if(im&&content.contains(im)){selImg=im;im.classList.add('sel');tools.classList.remove('hidden');placeTools();}
-      else{selImg=null;tools.classList.add('hidden');}
-      if(e.target.closest('a'))e.preventDefault();
-    });
-    window.addEventListener('scroll',placeTools);window.addEventListener('resize',placeTools);
-
-    // 붙여넣기: 사진 파일은 사진으로, 다른 곳에서 복사한 글은 꾸밈을 정리해서 넣는다
-    content.addEventListener('paste',function(e){
-      var cd=e.clipboardData;if(!cd)return;
-      var file=[].slice.call(cd.files||[]).filter(function(f){return /^image\//.test(f.type);})[0];
-      if(file){e.preventDefault();readImage(file).then(function(u){insertHTML(boxed(figureHTML(u)));}).catch(function(err){alert(err.message);});return;}
-      var html=cd.getData('text/html');
-      if(html&&window.DOMPurify){
-        e.preventDefault();
-        insertHTML(DOMPurify.sanitize(html,{ALLOWED_TAGS:['p','br','b','strong','i','em','u','s','a','ul','ol','li','h2','h3','blockquote'],ALLOWED_ATTR:['href']}));
-        return;
-      }
-      var t=cd.getData('text/plain');
-      if(t){e.preventDefault();restore();document.execCommand('insertText',false,t);notify();}
-    });
-    content.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();notify(true);}});
-
-    // ---- 도구 막대 ----
-    var tb=document.createElement('div');tb.id='tb';
-    document.body.insertBefore(tb,document.body.firstChild);
-    function grp(){var g=document.createElement('div');g.className='grp';tb.appendChild(g);return g;}
-    function btn(g,label,title,fn,cls){
-      var b=document.createElement('button');b.type='button';b.innerHTML=label;b.title=title;if(cls)b.className=cls;
-      b.addEventListener('mousedown',function(e){e.preventDefault();});
-      b.addEventListener('click',function(e){fn(b,e);});
-      g.appendChild(b);return b;
-    }
-    function sel(g,title,opts,fn){
-      var s=document.createElement('select');s.title=title;
-      opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];s.appendChild(op);});
-      s.addEventListener('change',function(){if(s.value!=='')fn(s.value);s.selectedIndex=0;});
-      g.appendChild(s);return s;
-    }
-    var pop=null;
-    function closePop(){if(pop){pop.remove();pop=null;}}
-    document.addEventListener('mousedown',function(e){if(pop&&!pop.contains(e.target)&&!e.target.closest('#tb'))closePop();});
-    function openPop(anchor,build){
-      closePop();pop=document.createElement('div');pop.className='pop';build(pop);
-      document.body.appendChild(pop);
-      var r=anchor.getBoundingClientRect();
-      pop.style.left=Math.min(window.scrollX+r.left,window.scrollX+window.innerWidth-pop.offsetWidth-10)+'px';
-      pop.style.top=(window.scrollY+r.bottom+6)+'px';
-    }
-    function swatches(p,label,colors,fn){
-      var l=document.createElement('div');l.className='lbl';l.textContent=label;p.appendChild(l);
-      var w=document.createElement('div');w.className='sw';
-      colors.forEach(function(c){
-        var b=document.createElement('button');b.type='button';b.style.background=c;b.title=c;
-        b.addEventListener('mousedown',function(e){e.preventDefault();});
-        b.addEventListener('click',function(){fn(c);closePop();});
-        w.appendChild(b);
-      });
-      p.appendChild(w);
-    }
-    var TEXT_COLORS=['#1c1a15','#514c41','#8b8574','#ffffff','#7d2f36','#c8463d','#e0663a','#b5852f','#9c7c3c','#2d5a4c','#1f6f63','#24497a','#2f6fed','#6b3fa0','#d6336c','#495057','#868e96','#000000'];
-    var HILITES=['#ffe56a','#fff3bf','#ffd8a8','#ffc9c9','#d3f9d8','#c5f6fa','#d0ebff','#e5dbff','#f1f3f5','transparent'];
-
-    var g1=grp();
-    btn(g1,'↶','되돌리기 (⌘Z)',function(){exec('undo');});
-    btn(g1,'↷','다시 하기 (⇧⌘Z)',function(){exec('redo');});
-
-    var g2=grp();
-    sel(g2,'글씨체',[['','글씨체'],['Pretendard, sans-serif','프리텐다드 (기본)'],['"Nanum Myeongjo", serif','나눔명조'],['GmarketSansMedium, sans-serif','G마켓 산스'],['GmarketSansBold, sans-serif','G마켓 산스 굵게']],function(v){exec('fontName',v);});
-    sel(g2,'글씨 크기',[['','크기'],['13','아주 작게 13'],['15','작게 15'],['17','보통 17'],['20','크게 20'],['24','더 크게 24'],['30','아주 크게 30'],['38','제목 38']],function(v){setFontSize(+v);});
-
-    var g3=grp();
-    btn(g3,'<b>B</b>','굵게 (⌘B)',function(){exec('bold');});
-    btn(g3,'<i>I</i>','기울임 (⌘I)',function(){exec('italic');});
-    btn(g3,'<u>U</u>','밑줄 (⌘U)',function(){exec('underline');});
-    btn(g3,'<s>S</s>','취소선',function(){exec('strikeThrough');});
-    btn(g3,'<span style="border-bottom:3px solid #c8463d">가</span>','글자 색',function(b){openPop(b,function(p){swatches(p,'글자 색',TEXT_COLORS,function(c){exec('foreColor',c);});});});
-    btn(g3,'<span style="background:#ffe56a;padding:0 3px">형광펜</span>','형광펜(배경색)',function(b){openPop(b,function(p){swatches(p,'형광펜 색 (마지막 칸 = 지우기)',HILITES,function(c){exec('hiliteColor',c);});});},'wide');
-
-    var g4=grp();
-    btn(g4,'<span class="ic">⇤</span>','왼쪽 정렬',function(){exec('justifyLeft');});
-    btn(g4,'<span class="ic">↔</span>','가운데 정렬',function(){exec('justifyCenter');});
-    btn(g4,'<span class="ic">⇥</span>','오른쪽 정렬',function(){exec('justifyRight');});
-    btn(g4,'• 목록','점 목록',function(){exec('insertUnorderedList');},'wide');
-    btn(g4,'1. 목록','번호 목록',function(){exec('insertOrderedList');},'wide');
-
-    var g5=grp();
-    btn(g5,'소제목','소제목으로 바꾸기',function(){setBlock('h2','sec-title');},'wide');
-    btn(g5,'본문','보통 글로 바꾸기',function(){setBlock('p','');},'wide');
-    btn(g5,'🔗 링크','글자에 링크 걸기',function(){
-      var url=prompt('연결할 주소를 붙여넣으세요 (예: https://blog.naver.com/zestedu/...)');
-      if(!url)return;if(!/^(https?:|mailto:|tel:|#|[\w.-]+\.html)/.test(url))url='https://'+url;
-      exec('createLink',url);
-    },'wide');
-    btn(g5,'― 구분선','가로 구분선 넣기',function(){exec('insertHorizontalRule');},'wide');
-
-    var g6=grp();
-    btn(g6,'📷 사진','사진 넣기',function(){pickImage(function(u){insertHTML(boxed(figureHTML(u)));});},'wide');
-    btn(g6,'🧩 디자인 상자 ▾','번호 카드·단계 상자 같은 디자인 칸 넣기',function(b){
-      openPop(b,function(p){
-        var m=document.createElement('div');m.className='menu';
-        BOXES.forEach(function(o){
-          var x=document.createElement('button');x.type='button';x.innerHTML=o[0]+'<small>'+o[1]+'</small>';
-          x.addEventListener('mousedown',function(e){e.preventDefault();});
-          x.addEventListener('click',function(){closePop();insertHTML(boxed(o[2]));});
-          m.appendChild(x);
-        });
-        p.appendChild(m);
-      });
-    },'wide');
-    btn(g6,'서식 지우기','고른 글자의 꾸밈 지우기',function(){exec('removeFormat');exec('unlink');},'wide');
-
-    var PH='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560"><rect width="100%" height="100%" fill="#f3ede1"/><text x="50%" y="50%" font-family="sans-serif" font-size="34" fill="#9c7c3c" text-anchor="middle" dominant-baseline="middle">사진을 누르고 「사진 바꾸기」</text></svg>');
-    var BOXES=[
-      ['번호 카드 목록','①②③ 번호가 붙은 설명 카드',
-        '<ol class="reasons"><li><h3><span class="num">1</span>첫 번째 제목</h3><p>설명을 적어요.</p></li><li><h3><span class="num">2</span>두 번째 제목</h3><p>설명을 적어요.</p></li><li><h3><span class="num">3</span>세 번째 제목</h3><p>설명을 적어요.</p></li></ol><p><br></p>'],
-      ['단계 상자 (3칸)','STEP 1 · 2 · 3 나란히',
-        '<div class="process"><h2>단계 제목</h2><ol class="steps"><li><span class="kicker">STEP 1</span><h3>첫 단계</h3><p>설명</p></li><li><span class="kicker">STEP 2</span><h3>두 번째 단계</h3><p>설명</p></li><li><span class="kicker">STEP 3</span><h3>세 번째 단계</h3><p>설명</p></li></ol></div><p><br></p>'],
-      ['질문·강조 문구','가운데 크게, 위아래 줄',
-        '<div class="hook"><p>“강조하고 싶은 한 문장”</p></div><p><br></p>'],
-      ['강조 상자','분홍 배경 상자 (마무리 말 등)',
-        '<div class="closing"><p>강조하고 싶은 내용을 적어요.</p></div><p><br></p>'],
-      ['사진 2칸 + 설명','학생 결과·상장 2개 나란히',
-        '<div class="pair"><figure><img src="'+PH+'" alt=""><figcaption><b>이름 · 점수</b>설명을 적어요.</figcaption></figure><figure><img src="'+PH+'" alt=""><figcaption><b>이름 · 점수</b>설명을 적어요.</figcaption></figure></div><p><br></p>'],
-      ['항목 표','왼쪽 항목 · 오른쪽 설명 줄무늬 표',
-        '<ul class="hits"><li><b>항목 1</b><span>내용을 적어요</span></li><li><b>항목 2</b><span>내용을 적어요</span></li><li><b>항목 3</b><span>내용을 적어요</span></li></ul><p><br></p>'],
-      ['큰 대표 사진 칸','맨 위 대표 사진처럼 테두리 있는 큰 사진',
-        '<div class="panel"><img src="'+PH+'" alt=""></div><p><br></p>'],
-      ['글 상자 (흰 바탕)','제목·본문을 담는 흰 카드',
-        '<article class="article"><span class="eyebrow">작은 제목</span><h1>제목</h1><div class="lead"><p>내용을 적어요.</p></div></article><p><br></p>']
-    ];
+    load('admin/post-boxes.js',function(){load('admin/post-editor.js',function(){
+      window.ZestPostEditor({content:content,id:id,render:render,current:function(){return current;},update:function(a){current=a;updateBlog(a);}});
+    });});
   }
 })();
 </script>
