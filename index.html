@@ -125,6 +125,7 @@
   .tile b{font-size:clamp(13px,1.5vw,15px);font-weight:700;color:var(--ink)}
   @media(max-width:820px){.tiles .wrap{grid-template-columns:repeat(4,auto)}}
 
+  .pg-em{color:var(--gold)}
   .sec{padding:108px 0}
   .sec.cream{background:var(--cream)}
   .sec-head{max-width:720px;margin:0 auto 54px;text-align:center}
@@ -546,44 +547,44 @@
   </symbol>
 </svg>
 
-<header>
+<header data-psec="menu" data-pname="맨 위 메뉴">
   <div class="wrap nav">
     <a href="#top" class="brand">
       <img class="mark" src="images/logo-mark.png?v=1" alt="제스트에듀 로고" style="width:auto;height:26px" />
       <span class="name">제스트에듀</span>
     </a>
     <nav class="menu">
-      <a href="#about">학원소개</a>
-      <a href="#program">프로그램</a>
-      <a href="#teachers">강사진</a>
-      <a href="#blog">공지 · 블로그</a>
-      <a href="#location">오시는 길</a>
+      <a href="#about" data-t="menu.about">학원소개</a>
+      <a href="#program" data-t="menu.program">프로그램</a>
+      <a href="#teachers" data-t="menu.teachers">강사진</a>
+      <a href="#blog" data-t="menu.blog">공지 · 블로그</a>
+      <a href="#location" data-t="menu.location">오시는 길</a>
     </nav>
     <div class="spacer"></div>
-    <a href="#contact" class="btn btn-gold btn-sm">상담문의</a>
+    <a href="#contact" class="btn btn-gold btn-sm" data-t="menu.contact">상담문의</a>
     <button class="burger" id="burger" aria-label="메뉴" aria-controls="drawer" aria-expanded="false">☰</button>
   </div>
 </header>
 
 <div class="drawer" id="drawer">
   <button class="x" id="drawerX" aria-label="닫기">×</button>
-  <a href="#about">학원소개</a>
-  <a href="#program">프로그램</a>
-  <a href="#teachers">강사진</a>
-  <a href="#blog">공지 · 블로그</a>
-  <a href="#location">오시는 길</a>
-  <a href="#contact">상담문의</a>
+  <a href="#about" data-t="menu.about">학원소개</a>
+  <a href="#program" data-t="menu.program">프로그램</a>
+  <a href="#teachers" data-t="menu.teachers">강사진</a>
+  <a href="#blog" data-t="menu.blog">공지 · 블로그</a>
+  <a href="#location" data-t="menu.location">오시는 길</a>
+  <a href="#contact" data-t="menu.contact">상담문의</a>
   <a href="/admin/" class="login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>로그인</a>
 </div>
 
 <!-- HERO -->
-<section class="hero" id="top">
+<section class="hero" id="top" data-psec="hero" data-pname="첫 화면" data-popt="bg">
   <svg class="hero-emblem" viewBox="0 0 40 44"><use href="#emblem"/></svg>
   <div class="hero-inner">
     <div class="hero-copy">
-      <span class="eyebrow">중·고등 영어 전문학원 · ZESTEDU</span>
-      <h1>최상위권의 <span class="g">클래스</span>, 제스트에듀</h1>
-      <p class="sub">확실한 수능 1등급을 향한, 급이 다른 영어. 중·고등 내신부터 수능·정시까지.</p>
+      <span class="eyebrow" data-t="hero.eyebrow">중·고등 영어 전문학원 · ZESTEDU</span>
+      <h1 data-t="hero.title" data-em="g">최상위권의 <span class="g">클래스</span>, 제스트에듀</h1>
+      <p class="sub" data-t="hero.sub">확실한 수능 1등급을 향한, 급이 다른 영어. 중·고등 내신부터 수능·정시까지.</p>
     </div>
     <div class="hero-banner" id="heroBanner">
       <button type="button" class="hero-nav prev" id="heroPrev" aria-label="이전 배너">
@@ -599,77 +600,77 @@
       <div class="hero-dots" id="heroDots" role="tablist" aria-label="배너 선택"></div>
     </div>
     <div class="hero-cta">
-      <button type="button" class="btn btn-gold" id="openLevelForm">레벨테스트 예약</button>
-      <a href="#program" class="btn btn-ghost">프로그램 보기</a>
+      <button type="button" class="btn btn-gold" id="openLevelForm" data-t="hero.btn1">레벨테스트 예약</button>
+      <a href="#program" class="btn btn-ghost" data-t="hero.btn2">프로그램 보기</a>
     </div>
   </div>
 </section>
 
 <!-- QUICK TILES -->
-<div class="tiles">
+<div class="tiles" data-psec="tiles" data-pname="바로가기 아이콘" data-popt="bg hide">
   <div class="wrap">
-    <a href="#program" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></div><b>중등부</b></a>
-    <a href="#program" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></div><b>고등부</b></a>
-    <a href="#program" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><b>수능·정시</b></a>
-    <a href="#teachers" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><b>강사진</b></a>
-    <a href="https://blog.naver.com/zestedu" class="tile" target="_blank" rel="noopener"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-4l-2 3.2-2-3.2H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><text x="12" y="11.7" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="7.4" font-weight="800" letter-spacing="-0.4" fill="#fff">blog</text></svg></div><b>블로그</b></a>
-    <a href="https://youtu.be/jLxGAhiL31A" class="tile" target="_blank" rel="noopener noreferrer"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></div><b>유튜브</b></a>
-    <a href="#location" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></div><b>약도</b></a>
-    <a href="#contact" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></div><b>상담</b></a>
+    <a href="#program" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></div><b data-t="tiles.1">중등부</b></a>
+    <a href="#program" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></div><b data-t="tiles.2">고등부</b></a>
+    <a href="#program" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><b data-t="tiles.3">수능·정시</b></a>
+    <a href="#teachers" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><b data-t="tiles.4">강사진</b></a>
+    <a href="https://blog.naver.com/zestedu" class="tile" target="_blank" rel="noopener"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-4l-2 3.2-2-3.2H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><text x="12" y="11.7" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="7.4" font-weight="800" letter-spacing="-0.4" fill="#fff">blog</text></svg></div><b data-t="tiles.5">블로그</b></a>
+    <a href="https://youtu.be/jLxGAhiL31A" class="tile" target="_blank" rel="noopener noreferrer"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></div><b data-t="tiles.6">유튜브</b></a>
+    <a href="#location" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></div><b data-t="tiles.7">약도</b></a>
+    <a href="#contact" class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></div><b data-t="tiles.8">상담</b></a>
   </div>
 </div>
 
 <!-- FEATURES = 4 pillars -->
-<section class="sec cream" id="about">
+<section class="sec cream" id="about" data-psec="about" data-pname="네 가지 약속" data-popt="bg pad hide">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow">Why ZESTEDU</span>
-      <h2>제스트에듀의 네 가지 약속</h2>
-      <p>중·고등 영어만 전문으로. 학생 한 명 한 명의 학년·수준에 정확히 맞춰 관리합니다.</p>
+      <span class="eyebrow" data-t="about.eyebrow">Why ZESTEDU</span>
+      <h2 data-t="about.title">제스트에듀의 네 가지 약속</h2>
+      <p data-t="about.sub">중·고등 영어만 전문으로. 학생 한 명 한 명의 학년·수준에 정확히 맞춰 관리합니다.</p>
     </div>
     <div class="feat-grid">
-      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 19.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></svg></div><h3>학년별 반편성</h3><p>같은 학년, 같은 눈높이에서 시작하는 정확한 반 구성.</p></div>
-      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div><h3>수준별 지도</h3><p>레벨테스트로 실력을 진단하고, 딱 맞는 수준에서 밀착 지도.</p></div>
-      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg></div><h3>철저한 학습관리</h3><p>과제·오답·주간 테스트까지, 빠짐없이 챙기는 관리 시스템.</p></div>
-      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>맞춤형 커리큘럼</h3><p>내신부터 수능·정시까지, 목표에 맞춘 최적의 커리큘럼.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 19.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></svg></div><h3 data-t="about.1.title">학년별 반편성</h3><p data-t="about.1.text">같은 학년, 같은 눈높이에서 시작하는 정확한 반 구성.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div><h3 data-t="about.2.title">수준별 지도</h3><p data-t="about.2.text">레벨테스트로 실력을 진단하고, 딱 맞는 수준에서 밀착 지도.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg></div><h3 data-t="about.3.title">철저한 학습관리</h3><p data-t="about.3.text">과제·오답·주간 테스트까지, 빠짐없이 챙기는 관리 시스템.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3 data-t="about.4.title">맞춤형 커리큘럼</h3><p data-t="about.4.text">내신부터 수능·정시까지, 목표에 맞춘 최적의 커리큘럼.</p></div>
     </div>
   </div>
 </section>
 
 <!-- PROGRAMS -->
-<section class="sec" id="program">
+<section class="sec" id="program" data-psec="program" data-pname="프로그램" data-popt="bg pad hide">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow">Programs</span>
-      <h2>중 · 고등 프로그램</h2>
-      <p>중학 내신 기초부터 고등 내신·모의고사, 수능·정시 파이널까지 단계별로.</p>
+      <span class="eyebrow" data-t="program.eyebrow">Programs</span>
+      <h2 data-t="program.title">중 · 고등 프로그램</h2>
+      <p data-t="program.sub">중학 내신 기초부터 고등 내신·모의고사, 수능·정시 파이널까지 단계별로.</p>
     </div>
     <div class="prog-grid">
       <a class="prog reveal" href="post.html?id=program-mid">
-        <div class="ph-img fill"><img src="images/program-mid.png?v=6" alt="내신정복 — 학교별 내신 기출 실전 훈련" width="1024" height="717" /><div class="label">📷<small>중등 수업</small></div></div>
+        <div class="ph-img fill"><img data-img="program.1.img" src="images/program-mid.png?v=6" alt="내신정복 — 학교별 내신 기출 실전 훈련" width="1024" height="717" /><div class="label">📷<small>중등 수업</small></div></div>
         <div class="body">
-          <span class="tag">중등부</span>
-          <h3>내신 완성 · 문법 정복</h3>
-          <p>학교별 내신 대비와 문법·독해 기초를 탄탄하게 체계화.</p>
-          <ul><li>학교별 내신 맞춤</li><li>문법 · 서술형 대비</li><li>주간 단어 · 정기 테스트</li></ul>
+          <span class="tag" data-t="program.1.tag">중등부</span>
+          <h3 data-t="program.1.title">내신 완성 · 문법 정복</h3>
+          <p data-t="program.1.text">학교별 내신 대비와 문법·독해 기초를 탄탄하게 체계화.</p>
+          <ul><li data-t="program.1.li1">학교별 내신 맞춤</li><li data-t="program.1.li2">문법 · 서술형 대비</li><li data-t="program.1.li3">주간 단어 · 정기 테스트</li></ul>
         </div>
       </a>
       <a class="prog reveal" href="post.html?id=program-high">
-        <div class="ph-img fill"><img src="images/program-high.png?v=3" alt="2026년 6월 모의고사 최다오답15 — 실전 훈련" width="1024" height="716" /><div class="label">📷<small>고등 수업</small></div></div>
+        <div class="ph-img fill"><img data-img="program.2.img" src="images/program-high.png?v=3" alt="2026년 6월 모의고사 최다오답15 — 실전 훈련" width="1024" height="716" /><div class="label">📷<small>고등 수업</small></div></div>
         <div class="body">
-          <span class="tag">고등부</span>
-          <h3>내신 + 모의고사 실전</h3>
-          <p>고등 내신과 모의고사를 병행해 실전 감각과 등급을 함께.</p>
-          <ul><li>고등 내신 심화</li><li>모의고사 유형 훈련</li><li>구문 독해 · 어휘 확장</li></ul>
+          <span class="tag" data-t="program.2.tag">고등부</span>
+          <h3 data-t="program.2.title">내신 + 모의고사 실전</h3>
+          <p data-t="program.2.text">고등 내신과 모의고사를 병행해 실전 감각과 등급을 함께.</p>
+          <ul><li data-t="program.2.li1">고등 내신 심화</li><li data-t="program.2.li2">모의고사 유형 훈련</li><li data-t="program.2.li3">구문 독해 · 어휘 확장</li></ul>
         </div>
       </a>
       <a class="prog reveal" href="post.html?id=jeongsi">
-        <div class="ph-img fill"><img src="images/program-suneung.png?v=5" alt="정시반 개강 — 윤재남T · 유수미T · 박지유T · 김상학T" width="761" height="530" /><div class="label">📷<small>수능·정시반</small></div></div>
+        <div class="ph-img fill"><img data-img="program.3.img" src="images/program-suneung.png?v=5" alt="정시반 개강 — 윤재남T · 유수미T · 박지유T · 김상학T" width="761" height="530" /><div class="label">📷<small>수능·정시반</small></div></div>
         <div class="body">
-          <span class="tag">수능 · 정시</span>
-          <h3>1등급 전략 · 정시 파이널</h3>
-          <p>출제자 의도 분석과 시간 관리, 오답 클리닉으로 정시까지.</p>
-          <ul><li>수능 실전 · 시간 관리</li><li>1:1 오답 클리닉</li><li>정시 파이널 특강</li></ul>
+          <span class="tag" data-t="program.3.tag">수능 · 정시</span>
+          <h3 data-t="program.3.title">1등급 전략 · 정시 파이널</h3>
+          <p data-t="program.3.text">출제자 의도 분석과 시간 관리, 오답 클리닉으로 정시까지.</p>
+          <ul><li data-t="program.3.li1">수능 실전 · 시간 관리</li><li data-t="program.3.li2">1:1 오답 클리닉</li><li data-t="program.3.li3">정시 파이널 특강</li></ul>
         </div>
       </a>
     </div>
@@ -677,12 +678,12 @@
 </section>
 
 <!-- 강사 라인업 -->
-<section class="sec cream" id="teachers">
+<section class="sec cream" id="teachers" data-psec="teachers" data-pname="강사진 제목" data-popt="bg pad hide">
   <div class="wrap">
     <div class="lineup-head">
       <div>
-        <span class="eyebrow">Our Teachers</span>
-        <h2>제스트에듀 강사진</h2>
+        <span class="eyebrow" data-t="teachers.eyebrow">Our Teachers</span>
+        <h2 data-t="teachers.title">제스트에듀 강사진</h2>
       </div>
     </div>
     <div class="lineup" id="lineup"></div>
@@ -690,57 +691,57 @@
 </section>
 
 <!-- BLOG -->
-<section class="sec" id="blog">
+<section class="sec" id="blog" data-psec="blog" data-pname="공지 · 블로그 제목" data-popt="bg pad hide">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow">News</span>
-      <h2>공지 · 블로그</h2>
-      <p>제스트에듀의 소식과 학습 정보를 네이버 블로그에서 만나보세요.</p>
+      <span class="eyebrow" data-t="blog.eyebrow">News</span>
+      <h2 data-t="blog.title">공지 · 블로그</h2>
+      <p data-t="blog.sub">제스트에듀의 소식과 학습 정보를 네이버 블로그에서 만나보세요.</p>
     </div>
     <!-- 카드 목록은 data/posts.json에서 읽어 그린다 (zestedu.co.kr/admin 에서 수정) -->
     <div class="blog-grid" id="postGrid">
     </div>
     <div style="text-align:center;margin-top:44px">
-      <a href="https://blog.naver.com/zestedu" target="_blank" rel="noopener" class="btn btn-ghost">네이버 블로그 전체 보기 →</a>
+      <a href="https://blog.naver.com/zestedu" target="_blank" rel="noopener" class="btn btn-ghost" data-t="blog.btn">네이버 블로그 전체 보기 →</a>
     </div>
   </div>
 </section>
 
 <!-- LOCATION -->
-<section class="sec cream" id="location">
+<section class="sec cream" id="location" data-psec="location" data-pname="오시는 길" data-popt="bg pad hide">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Location</span>
-      <h2>찾아 오시는 길</h2>
-      <p>상동역 7번 출구에서 도보 1분 · 상3동 뱅뱅프라자 8층</p>
+      <span class="eyebrow" data-t="location.eyebrow">Location</span>
+      <h2 data-t="location.title">찾아 오시는 길</h2>
+      <p data-t="location.sub">상동역 7번 출구에서 도보 1분 · 상3동 뱅뱅프라자 8층</p>
     </div>
     <div class="loc-card reveal">
       <div class="loc-visual">
         <svg class="emblem-bg" viewBox="0 0 40 44" aria-hidden="true"><use href="#emblem"/></svg>
         <div class="loc-line">
-          <span class="ln-badge">지하철 7호선</span>
+          <span class="ln-badge" data-t="location.line">지하철 7호선</span>
           <div class="ln-track">
-            <div class="ln-stop"><i></i><b>삼산체육관</b></div>
-            <div class="ln-stop is-here"><i></i><b>상동역</b><em>7번 출구</em></div>
-            <div class="ln-stop"><i></i><b>부천시청</b></div>
+            <div class="ln-stop"><i></i><b data-t="location.st1">삼산체육관</b></div>
+            <div class="ln-stop is-here"><i></i><b data-t="location.st2">상동역</b><em data-t="location.exit">7번 출구</em></div>
+            <div class="ln-stop"><i></i><b data-t="location.st3">부천시청</b></div>
           </div>
         </div>
         <div class="loc-pin">
           <img class="emb" src="images/logo-mark.png?v=1" alt="제스트에듀 로고" />
-          <div><b>제스트에듀 영광캠퍼스</b><span>상3동 뱅뱅프라자 8층 · 도보 1분</span></div>
+          <div><b data-t="location.pin">제스트에듀 영광캠퍼스</b><span data-t="location.pinsub">상3동 뱅뱅프라자 8층 · 도보 1분</span></div>
         </div>
       </div>
       <div class="loc-info">
-        <h3>제스트에듀 영광캠퍼스</h3>
+        <h3 data-t="location.name">제스트에듀 영광캠퍼스</h3>
         <ul>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>경기도 부천시 상동 · <b>뱅뱅프라자 806·807호 (8층)</b></span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></svg><span><b>7호선 상동역 7번 출구</b>에서 도보 1분</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span data-t="location.addr">경기도 부천시 상동 · <b>뱅뱅프라자 806·807호 (8층)</b></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></svg><span data-t="location.way"><b>7호선 상동역 7번 출구</b>에서 도보 1분</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg><span>전화 <b>032-327-2287</b></span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>카카오톡 문의 <b>zestedu</b></span></li>
         </ul>
         <div class="loc-cta">
-          <a class="btn btn-gold btn-sm" href="tel:032-327-2287">전화 상담</a>
-          <a class="btn btn-ghost btn-sm" href="#contact">상담 예약</a>
+          <a class="btn btn-gold btn-sm" href="tel:032-327-2287" data-t="location.btn1">전화 상담</a>
+          <a class="btn btn-ghost btn-sm" href="#contact" data-t="location.btn2">상담 예약</a>
         </div>
       </div>
     </div>
@@ -750,12 +751,12 @@
 <!-- CTA -->
 <section class="cta" id="contact">
   <div class="wrap">
-    <div class="cta-box reveal">
-      <h2>지금, 최상위권으로 가는 첫 걸음</h2>
-      <p>레벨테스트 예약과 상담을 도와드립니다. 편하게 문의하세요.</p>
+    <div class="cta-box reveal" data-psec="contact" data-pname="상담 안내 상자" data-popt="bg">
+      <h2 data-t="contact.title">지금, 최상위권으로 가는 첫 걸음</h2>
+      <p data-t="contact.sub">레벨테스트 예약과 상담을 도와드립니다. 편하게 문의하세요.</p>
       <div class="btns">
-        <a href="tel:032-327-2287" class="btn btn-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.05em;height:1.05em;margin-right:6px;flex-shrink:0"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>전화 문의</a>
-        <a href="sms:01076432287?body=제스트에듀 상담 문의드립니다." class="btn btn-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.05em;height:1.05em;margin-right:6px;flex-shrink:0"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>문자 문의</a>
+        <a href="tel:032-327-2287" class="btn btn-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.05em;height:1.05em;margin-right:6px;flex-shrink:0"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg><span data-t="contact.btn1">전화 문의</span></a>
+        <a href="sms:01076432287?body=제스트에듀 상담 문의드립니다." class="btn btn-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.05em;height:1.05em;margin-right:6px;flex-shrink:0"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span data-t="contact.btn2">문자 문의</span></a>
       </div>
       <a href="tel:032-327-2287" class="cta-phone">전화 <b>032-327-2287</b></a>
     </div>
@@ -763,27 +764,27 @@
 </section>
 
 <!-- FOOTER -->
-<footer>
+<footer data-psec="footer" data-pname="맨 아래" data-popt="bg">
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
         <a href="#top" class="brand"><img class="mark" src="images/logo-mark.png?v=1" alt="제스트에듀 로고" style="width:auto;height:28px" /><span class="name">제스트에듀<small>ZESTEDU</small></span></a>
-        <p>중·고등 영어 전문학원 제스트에듀. 학년별 반편성 · 수준별 지도 · 철저한 학습관리 · 맞춤형 커리큘럼으로 최상위권의 클래스를 만듭니다.</p>
+        <p data-t="footer.intro">중·고등 영어 전문학원 제스트에듀. 학년별 반편성 · 수준별 지도 · 철저한 학습관리 · 맞춤형 커리큘럼으로 최상위권의 클래스를 만듭니다.</p>
       </div>
       <div>
-        <h4>바로가기</h4>
+        <h4 data-t="footer.h1">바로가기</h4>
         <ul class="foot-list">
-          <li><a href="#about">학원소개</a></li>
-          <li><a href="#program">프로그램</a></li>
-          <li><a href="#teachers">강사진</a></li>
-          <li><a href="#blog">공지 · 블로그</a></li>
+          <li><a href="#about" data-t="menu.about">학원소개</a></li>
+          <li><a href="#program" data-t="menu.program">프로그램</a></li>
+          <li><a href="#teachers" data-t="menu.teachers">강사진</a></li>
+          <li><a href="#blog" data-t="menu.blog">공지 · 블로그</a></li>
         </ul>
       </div>
       <div>
-        <h4>오시는 길</h4>
+        <h4 data-t="footer.h2">오시는 길</h4>
         <ul class="foot-info">
           <li><b>제스트에듀 (ZESTEDU)</b></li>
-          <li>경기도 부천시 상동 · <b class="nowrap">상동역 7번출구 뱅뱅프라자 806, 807호</b><br>(7호선 상동역 7번출구 1분 거리)</li>
+          <li data-t="footer.addr">경기도 부천시 상동 · <b class="nowrap">상동역 7번출구 뱅뱅프라자 806, 807호</b><br>(7호선 상동역 7번출구 1분 거리)</li>
           <li>전화 <b>032-327-2287</b></li>
           <li>이메일 <b>contact@zestedu.co.kr</b></li>
         </ul>
@@ -808,18 +809,18 @@
   </div>
 </footer>
 
-<div class="float">
+<div class="float" data-psec="float" data-pname="떠 있는 단추">
   <button type="button" class="lt" id="floatLevelForm" aria-label="레벨테스트 예약">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
-    <span class="lbl">레벨테스트</span>
+    <span class="lbl" data-t="float.1">레벨테스트</span>
   </button>
   <a class="tel" href="tel:032-327-2287" aria-label="전화상담">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>
-    <span class="lbl">전화상담</span>
+    <span class="lbl" data-t="float.2">전화상담</span>
   </a>
   <a class="primary" href="sms:01076432287?body=제스트에듀 상담 문의드립니다." aria-label="문자상담">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-    <span class="lbl">문자상담</span>
+    <span class="lbl" data-t="float.3">문자상담</span>
   </a>
 </div>
 
@@ -1085,6 +1086,141 @@
       .then(function(d){if(EDITED[name])return;cb((d&&d.items)||[]);})
       .catch(function(err){console.error('data/'+name+'.json 을 불러오지 못했습니다',err);});
   }
+
+  // ===== 페이지 글 · 디자인 고치기: data/page.json (zestedu.co.kr/admin 「페이지」 탭에서 수정) =====
+  // 이 HTML 에 적힌 글이 「처음 글」이고, page.json 에는 고친 것만 담긴다. items 의 한 줄:
+  //   {key:'@theme', color, cream, font}            홈페이지 전체 — 대표 색 · 연한 바탕색 · 제목 글씨체
+  //   {key:'@about', bg, pad, hide}                 칸(data-psec) — 배경색 · 위아래 여백 · 숨기기
+  //   {key:'about.title', text, color, size, weight, align}   글(data-t) — text 의 줄바꿈 = <br>, *별표* = 강조
+  //   {key:'program.1.img', image, alt}             사진(data-img)
+  // ⚠ data-t · data-psec · data-img 이름을 바꾸면 이미 고쳐 둔 내용이 떨어진다.
+  var pageEdits=(function(){
+    var CACHE='zest-page-v1',nodes={},imgs={},secs=[];
+    var FONTS={
+      noto:['"Noto Sans KR"','Noto+Sans+KR:wght@400;700;900'],
+      myeongjo:['"Nanum Myeongjo"','Nanum+Myeongjo:wght@400;700;800'],
+      dodum:['"Gowun Dodum"','Gowun+Dodum']
+    };
+    var all=function(q){return [].slice.call(document.querySelectorAll(q));};
+    // 화면의 글 → 고치는 글(줄바꿈 · *강조*)
+    function toText(el){
+      return [].map.call(el.childNodes,function(n){
+        if(n.nodeType===3)return n.nodeValue.replace(/\s+/g,' ');
+        if(n.nodeName==='BR')return '\n';
+        return n.nodeType===1?'*'+n.textContent.replace(/\s+/g,' ')+'*':'';
+      }).join('').trim();
+    }
+    function toHtml(text,el){
+      var g=el.getAttribute('data-em')||(/^H[1-4]$/.test(el.tagName)?'pg-em':'');  // 제목은 이미 굵어서 대표 색으로 강조
+      return esc(text).replace(/\*([^*\n]+)\*/g,g?'<span class="'+g+'">$1</span>':'<b>$1</b>').replace(/\n/g,'<br>');
+    }
+    all('[data-t]').forEach(function(el){
+      var k=el.getAttribute('data-t');
+      (nodes[k]=nodes[k]||{def:toText(el),els:[]}).els.push({el:el,html:el.innerHTML,on:false});
+    });
+    all('[data-img]').forEach(function(el){imgs[el.getAttribute('data-img')]={el:el,src:el.getAttribute('src'),alt:el.alt};});
+    all('[data-psec]').forEach(function(el){secs.push(el);});
+
+    // 두 색 섞기 — k 만큼 b 쪽으로
+    function hex6(c){c=safeColor(c).slice(1);if(c.length===3)c=c.replace(/./g,'$&$&');return c.length===6?c:'';}
+    function mix(a,b,k){
+      return '#'+[0,2,4].map(function(i){return ('0'+Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k).toString(16)).slice(-2);}).join('');
+    }
+    function themeCss(t){
+      var css='',v='',c=hex6(t.color),cr=hex6(t.cream),f=Object.prototype.hasOwnProperty.call(FONTS,t.font||'')?FONTS[t.font]:null;
+      if(c){
+        v+='--gold:#'+c+';--gold-deep:'+mix(c,'000000',.22)+';--gold-soft:'+mix(c,'ffffff',.25)+';';
+        css+='.feat .ic,.sms-box .sms-ic{background:'+mix(c,'ffffff',.86)+'}.hero::before{background:radial-gradient(closest-side,#'+c+'24,#'+c+'00)}.btn-gold{box-shadow:0 8px 22px -10px #'+c+'b3}';
+      }
+      if(cr)v+='--cream:#'+cr+';--cream-2:'+mix(cr,'000000',.04)+';';
+      if(v)css+=':root{'+v+'}';
+      if(f){
+        css+='h1,h2,h3{font-family:'+f[0]+',"Pretendard Variable",Pretendard,sans-serif}';
+        if(!document.getElementById('font-'+t.font)){
+          var l=document.createElement('link');l.id='font-'+t.font;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f[1]+'&display=swap';document.head.appendChild(l);
+        }
+      }
+      return css;
+    }
+    var PAD={s:[56,44],l:[150,108]};
+    function secCss(el,s){
+      var k=el.getAttribute('data-psec'),q='[data-psec="'+k+'"]',opt=(el.getAttribute('data-popt')||'').split(' '),css='',p=PAD.hasOwnProperty(s.pad)?PAD[s.pad]:null;
+      if(opt.indexOf('bg')>=0&&safeColor(s.bg))css+=q+'{background:'+safeColor(s.bg)+'!important}';
+      if(opt.indexOf('pad')>=0&&p){
+        // 메뉴로 이동했을 때 제목이 메뉴바 바로 아래에 오게 여백만큼 맞춘다(기본 108 · 휴대폰 76 과 같은 계산)
+        var r=function(n){return q+'{padding-top:'+n+'px!important;padding-bottom:'+n+'px!important;scroll-margin-top:'+(112-n)+'px!important}';};
+        css+=r(p[0])+'@media(max-width:900px){'+r(p[1])+'}';
+      }
+      if(opt.indexOf('hide')>=0&&s.hide===true){
+        if(EDIT_MODE)css+=q+'{opacity:.3}';
+        else{
+          css+=q+'{display:none!important}';
+          if(el.id){
+            css+='a[href="#'+el.id+'"]{display:none!important}';
+          }
+        }
+      }
+      return css;
+    }
+    function textCss(k,t){
+      var st='',z=num(t.size,1,.6,1.8);
+      if(safeColor(t.color))st+='color:'+safeColor(t.color)+'!important;';
+      if(z!==1)st+='zoom:'+z+';';
+      if(/^(400|700|900)$/.test(t.weight||''))st+='font-weight:'+t.weight+'!important;';
+      if(/^(left|center|right)$/.test(t.align||''))st+='text-align:'+t.align+'!important;';
+      return st?'[data-t="'+k+'"]{'+st+'}':'';
+    }
+    var styleEl=null;
+    function apply(items){
+      var by={},css='',hidden={};
+      (items||[]).forEach(function(it){if(it&&typeof it.key==='string')by[it.key]=it;});
+      css+=themeCss(by['@theme']||{});
+      secs.forEach(function(el){
+        var s=by['@'+el.getAttribute('data-psec')];if(!s)return;
+        css+=secCss(el,s);
+        if(s.hide===true&&el.id)hidden['#'+el.id]=1;
+      });
+      // 숨긴 칸으로 가는 바로가기 아이콘도 빠지므로 남은 수만큼 칸을 다시 나눈다
+      var tiles=all('.tiles .tile'),left=tiles.filter(function(a){return !hidden[a.getAttribute('href')];}).length;
+      if(!EDIT_MODE&&left<tiles.length)css+='@media(min-width:821px){.tiles .wrap{grid-template-columns:repeat('+Math.max(1,left)+',auto)}}';
+      Object.keys(nodes).forEach(function(k){
+        var it=by[k]||{},has=typeof it.text==='string';
+        css+=textCss(k,it);
+        nodes[k].els.forEach(function(n){
+          if(has)n.el.innerHTML=toHtml(it.text,n.el);
+          else if(n.on)n.el.innerHTML=n.html;
+          n.on=has;
+        });
+      });
+      Object.keys(imgs).forEach(function(k){
+        var it=by[k]||{},o=imgs[k],src=it.image?(/^data:image\//.test(it.image)?it.image:asset(it.image)):o.src,alt=typeof it.alt==='string'?it.alt:o.alt;
+        if(o.el.getAttribute('src')!==src)o.el.setAttribute('src',src);
+        o.el.alt=alt;
+      });
+      if(!styleEl){styleEl=document.createElement('style');document.head.appendChild(styleEl);}
+      styleEl.textContent=css;
+    }
+    // 편집 화면에 알려 줄 목록 — 칸마다 고칠 수 있는 글 · 사진
+    function map(){
+      return secs.map(function(el){
+        var seen={},out={key:el.getAttribute('data-psec'),name:el.getAttribute('data-pname'),opt:(el.getAttribute('data-popt')||'').split(' ').filter(Boolean),items:[]};
+        [].forEach.call(el.querySelectorAll('[data-t],[data-img]'),function(n){
+          var k=n.getAttribute('data-t'),im=n.getAttribute('data-img');
+          if(im){out.items.push({key:im,type:'image',src:imgs[im].src,alt:imgs[im].alt});return;}
+          if(seen[k]||k.split('.')[0]!==out.key)return;
+          seen[k]=1;out.items.push({key:k,type:'text',def:nodes[k].def,block:/^(H[1-4]|P)$/.test(n.tagName)});
+        });
+        return out;
+      });
+    }
+    // 지난번에 본 내용을 먼저 그려, 다시 온 사람에게 예전 글이 잠깐 보였다 바뀌지 않게 한다
+    if(!EDIT_MODE){try{var c=JSON.parse(localStorage.getItem(CACHE)||'null');if(c)apply(c);}catch(e){}}
+    loadData('page',function(items){
+      apply(items);
+      if(!EDIT_MODE)try{localStorage.setItem(CACHE,JSON.stringify(items));}catch(e){}
+    });
+    return {apply:apply,map:map};
+  })();
 
   // render lineup cards
   function renderTeachers(items){
@@ -1830,7 +1966,56 @@
         parentWin.postMessage({type:'zest-edit',section:parts[0],index:+parts[1]},origin);
       }
     },true);
-    var renderers={banners:heroSlider&&heroSlider.render,posts:renderPosts,teachers:renderTeachers};
+    // 페이지 글 · 디자인: 「페이지」 탭이 열려 있으면(pageMode) 글 · 사진 · 칸 빈 곳을 바로 눌러 고른다.
+    // 다른 탭에서는 마우스를 올리면 나오는 「눌러서 수정」으로만 — 메뉴 · 단추가 실제 홈페이지처럼 움직이게.
+    var pageMode=false,pill=document.createElement('button'),pillFor='',PQ='[data-t],[data-img]';
+    st.textContent+=
+      '[data-t]:hover,[data-img]:hover{outline:2px dashed #2f6fed;outline-offset:3px}'+
+      '.zest-page-on{outline:3px solid #f08c00!important;outline-offset:4px}'+
+      '.zest-page-mode [data-t],.zest-page-mode [data-img],.zest-page-mode [data-psec]{cursor:pointer}'+
+      '.zest-page-mode .zest-edit-btn{display:none}'+
+      '.zest-page-pill{position:fixed;z-index:99;border:0;border-radius:999px;background:#2f6fed;color:#fff;font:700 13px/1 Pretendard,sans-serif;padding:7px 11px;cursor:pointer;display:none}';
+    pill.type='button';pill.className='zest-page-pill';pill.textContent='눌러서 수정';document.body.appendChild(pill);
+    function pageKey(n){return n.getAttribute('data-t')||n.getAttribute('data-img');}
+    function hidePill(){pill.style.display='none';pillFor='';}
+    function openPage(d){d.type='zest-page-edit';parentWin.postMessage(d,origin);}
+    document.addEventListener('mouseover',function(e){
+      if(pageMode||e.target===pill)return;
+      var n=e.target.closest(PQ);
+      // 글과 단추 사이 틈을 지날 때 사라지지 않게 조금 기다렸다 숨긴다
+      if(!n){clearTimeout(pill.t);pill.t=setTimeout(function(){if(!pill.matches(':hover'))hidePill();},250);return;}
+      clearTimeout(pill.t);
+      if(!window.matchMedia('(hover:hover)').matches)return;
+      var r=n.getBoundingClientRect();pillFor=pageKey(n);pill.style.display='block';
+      pill.style.left=Math.max(4,r.left)+'px';pill.style.top=Math.max(4,n.hasAttribute('data-img')?r.top+10:r.top-pill.offsetHeight-2)+'px';
+    });
+    window.addEventListener('scroll',hidePill,{passive:true});
+    document.addEventListener('click',function(e){
+      if(e.target===pill){e.preventDefault();e.stopPropagation();var pk=pillFor;hidePill();openPage({key:pk});return;}
+      if(!pageMode)return;
+      var n=e.target.closest(PQ),s=e.target.closest('[data-psec]'),card=e.target.closest('.prog');
+      if(!n&&card&&e.target.closest('.ph-img'))n=card.querySelector('[data-img]');
+      if(!n&&(!s||e.target.closest('a,button,summary,[data-edit],[data-add]')))return;
+      e.preventDefault();e.stopPropagation();
+      openPage(n?{key:pageKey(n)}:{sec:s.getAttribute('data-psec')});
+    },true);
+    window.addEventListener('message',function(e){
+      if(e.origin!==origin||e.source!==parentWin||!e.data||e.data.type!=='zest-page-mode')return;
+      var d=e.data;pageMode=!!d.on;hidePill();
+      document.documentElement.classList.toggle('zest-page-mode',pageMode);
+      [].forEach.call(document.querySelectorAll('.zest-page-on'),function(x){x.classList.remove('zest-page-on');});
+      if(!pageMode)return;
+      var list=[].slice.call(document.querySelectorAll('[data-t],[data-img],[data-psec]')).filter(function(x){
+        return (d.key?pageKey(x)===d.key:x.getAttribute('data-psec')===d.sec)&&x.getClientRects().length;
+      }),el=list[0];
+      if(!el)return;
+      el.classList.add('zest-page-on');
+      if(d.scroll&&getComputedStyle(el).position!=='fixed'&&!el.closest('header,.float')){
+        var big=el.offsetHeight>innerHeight*.8;
+        el.scrollIntoView({behavior:'smooth',block:big?'start':'center'});
+      }
+    });
+    var renderers={banners:heroSlider&&heroSlider.render,posts:renderPosts,teachers:renderTeachers,page:pageEdits.apply};
     window.addEventListener('message',function(e){
       if(e.origin!==origin||e.source!==parentWin||!e.data)return;
       var d=e.data;
@@ -1847,7 +2032,7 @@
         if(d.scroll!==false)target.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
       }
     });
-    parentWin.postMessage({type:'zest-ready'},origin);
+    parentWin.postMessage({type:'zest-ready',pageMap:pageEdits.map()},origin);
   })();
 
   // 패밀리사이트 펼침 목록: 바깥을 누르거나 Esc 를 누르면 닫고, 사이트를 고르면(새 창) 목록을 닫는다
