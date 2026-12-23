@@ -58,6 +58,8 @@ window.ZestDesign=(function(){
   function S(k,x,y,w,h,fill,o){return Object.assign({t:'shape',k:k,x:x,y:y,w:w,h:h,fill:fill},o);}
   function I(k,x,y,w,fill,o){return Object.assign({t:'icon',k:k,x:x,y:y,w:w,h:w,fill:fill},o);}
   function mark(x,y,h){return {t:'image',src:'/images/logo-mark.png',x:x,y:y,w:h*128/157,h:h};}
+  // 선생님 자리 — 「선생님」 칸에서 고르면 배경을 지운 사진이 선다. slot 이 붙은 글자(name·role·line·bio)도 함께 채워진다
+  function W(x,y,w,h){return {t:'image',who:1,cut:16,src:'',x:x,y:y,w:w,h:h};}
   function doc(w,h,bg,items){return {v:1,name:'',w:w,h:h,bg:{fill:bg},items:[].concat.apply([],items)};}
   var ADDR='부천 상동역 7번출구 뱅뱅프라자 806·807호   032-327-2287',L={al:'left'};
   // 맨 아래 학원 이름 · 주소
@@ -136,11 +138,19 @@ window.ZestDesign=(function(){
       S('rect',130,838,820,2,'#d8d5cc'),T('· 바뀌는 입시와 내신 준비 방법\n· 학년별 학습 계획과 상담',130,862,820,36,1,'#5f5e5a',{al:'left',lh:1.6}),
       S('rect',290,1076,500,84,'#7d2f36',{r:42}),T('자리가 한정되어 있습니다',290,1096,500,34,2,'#ffffff'),
       foot(1080,1206,'#1c1a15','#5a5038')]);}},
-    {name:'강사 소개',cat:['공지'],make:function(){return doc(1080,1080,'#f3ede1',[
-      S('rect',0,0,430,1080,'#2d5a4c'),S('ellipse',96,226,480,480,'#d8d5cc',{st:'#ffffff',sw:12,sh:1}),I('user',226,336,220,'#8a8a86',{sw:1.2}),T('사진을 넣으세요',186,586,300,30,1,'#5f5e5a'),
-      T('새로운 선생님을\n소개합니다',620,170,400,40,1,'#5a5038',{al:'left',lh:1.4}),T('○○○',616,300,410,112,10,'#1c1a15',L),T('영어 선생님',620,452,400,44,2,'#2d5a4c',L),S('rect',620,532,80,5,'#9c7c3c'),
-      T('· 약력을 적어 주세요\n· 담당 학년을 적어 주세요\n· 한마디를 적어 주세요',620,566,410,33,1,'#3d3a33',{al:'left',lh:1.7}),
+    {name:'강사 소개',cat:['선생님','공지'],make:function(){return doc(1080,1080,'#f3ede1',[
+      S('rect',0,0,430,1080,'#2d5a4c'),S('ellipse',70,250,520,520,'#d9b45f',{op:.9}),W(60,250,540,640),
+      T('제스트에듀 선생님을\n소개합니다',640,150,400,38,1,'#5a5038',{al:'left',lh:1.4}),T('○○○',634,270,410,112,10,'#1c1a15',{al:'left',slot:'name'}),T('영어 전문 강사',640,422,410,36,2,'#2d5a4c',{al:'left',slot:'role'}),S('rect',640,492,80,5,'#9c7c3c'),
+      T('· 약력을 적어 주세요\n· 담당 학년을 적어 주세요',640,526,400,27,1,'#3d3a33',{al:'left',lh:1.6,slot:'bio'}),
       S('rect',0,890,1080,190,'#1d3f35'),foot(1080,928,'#ffffff','#c4d8cf')]);}},
+    {name:'선생님 특강',cat:['선생님','모집·특강'],make:function(){
+      var f=function(y,i,a){return [I(i,80,y,44,'#f1d99a'),T(a,144,y-2,410,33,2,'#ffffff',L)];};
+      return doc(1080,1080,{g:['#8c353d','#4d181e'],a:60},[
+      S('ellipse',470,250,680,680,'#a8434c',{op:.6}),W(520,226,540,664),
+      S('rect',80,84,250,62,'#f1d99a',{r:31}),T('수강생 모집',80,94,250,32,2,'#5c1e25'),T('영어 특강',74,166,930,150,12,'#ffffff',Object.assign({sh:1},L)),
+      T('○○○',78,382,420,84,10,'#f1d99a',{al:'left',slot:'name'}),T('영어 전문 강사',80,498,430,32,1,'#f8dcd6',{al:'left',slot:'role'}),S('rect',80,566,80,5,'#f1d99a'),
+      f(610,'calendar','0월 0일(월) 개강'),f(690,'clock','월·수·금 00:00'),f(770,'user','중등 0학년 ~ 고등'),
+      S('rect',0,890,1080,190,'#3a1116'),foot(1080,928,'#ffffff','#f3cfc9')]);}},
     {name:'명절 · 연말 인사',cat:['공지'],make:function(){
       var s=[[90,120,70],[250,60,40],[890,100,84],[780,220,44],[130,330,46],[950,380,56],[70,640,60],[930,690,48]];
       return doc(1080,1080,{g:['#1b2f52','#0b1428'],a:90},[
@@ -153,6 +163,10 @@ window.ZestDesign=(function(){
       S('rect',110,170,270,70,'#f1d99a',{r:35}),T('수강생 모집',110,181,270,37,2,'#5c1e25'),T('방학 특강',104,276,900,196,12,'#ffffff',Object.assign({sh:1},L)),
       T('부족한 단원, 이번 방학에 끝냅니다',112,554,900,48,1,'#f8dcd6',L),T('0월 0일 개강  ·  032-327-2287',112,680,900,52,2,'#f1d99a',L),
       mark(112,858,70),T('제스트에듀',182,868,400,48,3,'#ffffff',L)]);}},
+    {name:'배너 — 선생님',cat:['배너','선생님'],make:function(){return doc(1536,1074,{g:['#24497a','#0d1c35'],a:30},[
+      S('ellipse',800,130,820,820,'#3d6cae',{op:.5}),S('ellipse',880,210,660,660,'#f1d99a',{op:.9}),W(800,174,800,900),
+      T('제스트에듀 영어',110,176,700,50,2,'#f1d99a',L),T('○○○',104,262,720,190,10,'#ffffff',{al:'left',slot:'name'}),T('영어 전문 강사',112,532,700,48,2,'#dbe6f6',{al:'left',slot:'role'}),S('rect',112,618,100,6,'#f1d99a'),
+      T('한마디를 적어 주세요',112,652,680,44,1,'#ffffff',{al:'left',lh:1.45,slot:'line'}),mark(112,878,70),T('제스트에듀',182,888,400,48,3,'#ffffff',L)]);}},
     {name:'배너 — 성적 축하',cat:['배너','성적·합격'],make:function(){
       var c=function(x,a,b){return [S('rect',x,540,410,290,'none',{st:'#c79a45',sw:4,r:10}),T(a,x+10,566,390,110,12,GOLD),T(b,x+10,730,390,40,2,'#ffffff')];};
       return doc(1536,1074,{g:['#2b2519','#0c0a07'],a:90},[
@@ -166,6 +180,6 @@ window.ZestDesign=(function(){
   ];
   var TEXTS=[{text:'축하합니다',back:'#1c1a15',o:{font:12,fill:GOLD,sh:1}},{text:'집중 특강',back:'#7d2f36',o:{font:12,fill:'#ffffff',sh:1}},{text:'모집 중!',o:{font:12,fill:'#ffffff',st:'#c8463d',sw:.16},back:'#f3d9d3'},
     {text:'전교 1등',o:{font:10,fill:'#7d2f36'}},{text:'참 잘했어요',o:{font:15,fill:'#24497a'}},{text:'새 학기 시작',o:{font:13,fill:'#2d5a4c'}},{text:'최상위권의 클래스',back:'#24497a',o:{font:6,fill:'#f1d99a'}}];
-  return {FONTS:FONTS,COLORS:COLORS,GRADS:GRADS,BGS:BGS,SHAPES:SHAPES,ICONS:ICONS,TEXTS:TEXTS,TEMPLATES:TEMPLATES,CATS:['성적·합격','모집·특강','시험 대비','공지','배너'],
+  return {FONTS:FONTS,COLORS:COLORS,GRADS:GRADS,BGS:BGS,SHAPES:SHAPES,ICONS:ICONS,TEXTS:TEXTS,TEMPLATES:TEMPLATES,CATS:['선생님','성적·합격','모집·특강','시험 대비','공지','배너'],
     SIZES:[['정사각형 (공지 카드)',1080,1080],['배너',1536,1074],['가로 사진',1200,800],['가로로 긴 그림',1600,600],['세로 포스터',1080,1350],['세로 화면',1080,1920],['A4 세로',1587,2245]]};
 })();
