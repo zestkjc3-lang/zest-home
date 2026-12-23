@@ -198,6 +198,7 @@
 - [ ] 메일함 켜기 — 매니징 서버 쪽 설정(zmng-api `docs/claude/mail.md` 「켜려면」)이 끝나면 「메일함 설정」에서 `contact@zestedu.co.kr` 등록 → 바깥 메일(네이버 등)과 한 통씩 주고받아 보기
   - 2026-12-21 확인: zestedu.co.kr 도메인 메일 연결(DNS)이 아직 안 돼 있어 contact@ 로 오는 바깥 메일은 아직 안 들어온다. 레벨테스트 예약 메일은 상관없이 들어온다.
 - [ ] 메일 연결이 끝나면 「메일함 설정」 → contact@zestedu.co.kr 「사본」 = `zestedu@naver.com` 확인(원장·관리자 계정) → 네이버에서 contact@ 로 한 통 보내 홈페이지 메일함 · 네이버 둘 다 오는지 보기
+  - 2026-12-23: 홈페이지에 적는 대표 메일을 manager@ → `contact@zestedu.co.kr` 로 바꿈(index.html 오시는 길 · 예약 창). MX 연결 확인, 「메일함 설정」에 contact@ 추가 · 「사본」 = `zestedu@naver.com` 저장(manager@ 도 그대로 둠). 실제 한 통 시험은 아직 — `zestedu@naver.com` 에서 보낸 메일은 사본이 안 가니 다른 주소에서 보내 본다.
 - [ ] 메일 연결이 끝나면 「메일함 설정」에 `manager@zestedu.co.kr` 추가 · 「사본」 = `zestedu@naver.com` → 다른 주소에서 manager@ 로 한 통 → 네이버에서 답장 → 상대에게 manager@ 이름으로 갔는지 · 답장에 네이버 주소가 안 보이는지 보기
 
 ### 1. FormSubmit 최초 활성화 (필수)
