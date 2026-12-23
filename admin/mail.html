@@ -243,7 +243,7 @@
   @media (max-width:640px){
     .topbar{gap:6px;padding:8px 10px}
     .topbar .who,.topbar .spacer{display:none}
-    .topbar h1{flex:1 0 100%;margin:0}
+    .topbar h1{flex:1 0 calc(100% - 110px);margin:0}
     .zb .lbl{display:none}
     .zb{padding:0 10px}
     .zb.pri .lbl{display:inline}
@@ -272,6 +272,7 @@
       <div class="msg" id="loginMsg"></div>
     </form>
     <p class="small">홈페이지 편집 화면과 같은 로그인이에요 — 한쪽에서 로그인하면 다른 쪽도 열려요. 공용 컴퓨터에서는 「로그인 유지」를 끄고 쓰세요.</p>
+    <a class="zb" href="./" id="loginBack" title="홈페이지 편집으로" data-zi="back" style="margin-top:20px">뒤로</a>
   </div>
 </section>
 
@@ -289,6 +290,7 @@
 <!-- 2. 메일함 -->
 <div class="hidden" id="appView">
   <header class="topbar">
+    <a class="zb" href="./" id="backLink" title="홈페이지 편집으로" data-zi="back">뒤로</a>
     <h1><span data-zi="mail"></span>메일함 <small id="domainText">zestedu.co.kr</small></h1>
     <span class="who" id="whoText"></span>
     <span class="spacer"></span>
@@ -352,6 +354,7 @@
     alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
     loader:'<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
     logout:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+    back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
   };
   function svg(name,cls){return '<svg class="i'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ZICON[name]+'</svg>';}
@@ -512,7 +515,7 @@
     logout();
   });
   // 내 컴퓨터에서 ?api= 로 연 경우 편집 화면 링크에도 붙여 같은 서버로.
-  if(API_PARAM){var q='?api='+encodeURIComponent(API_PARAM);$('editLink').href='./'+q;$('denyEdit').href='./'+q;}
+  if(API_PARAM){var q='?api='+encodeURIComponent(API_PARAM);['editLink','backLink','loginBack'].forEach(function(k){$(k).href='./'+q;});$('denyEdit').href='./'+q;}
 
   // ---------- 메일함 상태 ----------
   var S={status:null,statusErr:'',box:'',folder:'in',q:'',items:[],hasMore:false,loading:false,listErr:'',openId:null,detail:null,detailErr:'',expanded:{}};
