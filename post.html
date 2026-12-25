@@ -152,6 +152,7 @@ main{max-width:var(--maxw);margin:0 auto;padding:20px 16px 56px}
     <p class="note">부천 상동역 7번출구 뱅뱅프라자 806, 807호 · 032-327-2287</p>
   </main>
 
+<script src="visit.js?v=20261226"></script>
 <script>
 // 공용 글 페이지: post.html?id=글아이디
 // - 글 데이터: data/articles.json 의 { id, title, html, css, blog }
@@ -229,7 +230,11 @@ main{max-width:var(--maxw);margin:0 auto;padding:20px 16px 56px}
   }
   fetch('data/articles.json',{cache:'no-cache'})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-    .then(function(d){if(!fromAdmin)render(((d&&d.items)||[]).filter(function(a){return a.id===id;})[0]);})
+    .then(function(d){
+      var a=((d&&d.items)||[]).filter(function(a){return a.id===id;})[0];
+      if(!fromAdmin)render(a);
+      if(a&&window.zestVisit)zestVisit('post:'+id);   // 방문 통계 — 있는 글만 센다(관리자 미리보기는 visit.js 가 거른다)
+    })
     .catch(function(){if(!fromAdmin)render(null);});
 
   // 편집기(관리자 미리보기 전용)는 따로 둔다 — 홈페이지 방문자는 받지 않게. 고치면 아래 V 를 올린다(브라우저가 옛 파일을 쓰지 않게).

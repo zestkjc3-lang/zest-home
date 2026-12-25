@@ -218,6 +218,16 @@
   .modal-box li::marker{color:var(--z-text2)}
   .modal-box .sub{margin:8px 0 0;font-size:13px;color:var(--z-text2)}
   .modal-foot{display:flex;justify-content:center;margin-top:18px}
+  /* 방문 통계 창 */
+  .vs-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .vs-sum div{border:1px solid var(--z-line);border-radius:6px;padding:10px 14px}
+  .vs-sum span{display:block;font-size:13px;color:var(--z-text2)}
+  .vs-sum b{font-size:24px;font-variant-numeric:tabular-nums}
+  .vs-t{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  .vs-t th,.vs-t td{padding:7px 4px;border-bottom:1px solid var(--z-line);text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+  .vs-t th{font-size:13px;font-weight:500;color:var(--z-text2)}
+  .vs-t .n{width:80px;text-align:right;font-variant-numeric:tabular-nums}
+  #statsModal .seg{margin-top:14px}
   .modal-foot .zb{min-width:104px;padding:0 12px}
   /* 사용법 창 · 수정 칸 안내 — 화면에 있는 단추 모양 그대로(.k). 색은 그 단추와 같은 변수. */
   .k{display:inline-block;border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:0 7px;margin:1px 0;font-size:13.5px;font-weight:700;line-height:1.75;white-space:nowrap;vertical-align:1px;color:var(--ink)}
@@ -358,6 +368,7 @@
     <a class="zb" href="design.html" target="_blank" rel="noopener" data-zi="palette">디자인 만들기</a>
     <!-- 홈페이지 메일함 @zestedu.co.kr(mail.html) — 원장·관리자·행정·개발팀(서버 me.mayMail)에게만. 레벨테스트 예약도 여기로 온다. 새 탭(rel=opener: 「로그인 유지」를 끈 로그인도 새 탭에 이어지게) -->
     <a class="zb hidden" href="mail.html" target="_blank" rel="opener" id="mailLink" data-zi="mail">메일함<span class="zn hidden" id="mailCount"></span></a>
+    <button class="zb" type="button" id="statsBtn" data-zi="chart">방문 통계</button>
     <button class="zb" type="button" id="helpBtn" data-zi="help">사용법</button>
     <!-- 실제 홈페이지로(같은 탭) — 저장 안 한 수정이 있으면 beforeunload 가 한 번 더 묻는다 -->
     <a class="zb" href="/" data-zi="home">홈으로 가기</a>
@@ -386,6 +397,16 @@
   </div>
 </div>
 
+<div class="modal hidden" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="statsTitle" data-zi="chart">방문 통계</h2>
+      <button class="modal-x" type="button" id="statsX" data-zi="close" aria-label="닫기" title="닫기"></button>
+    </div>
+    <div class="seg" id="statsDays"></div>
+    <div id="statsBody" aria-live="polite"></div>
+  </div>
+</div>
 <div class="modal hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="modal-box">
     <div class="modal-head">
@@ -401,6 +422,7 @@
         <li><span class="k z" data-zi="undo">되돌리기</span> 고친 게 있을 때만 「● 아직 저장 안 됨」과 함께 보여요. 저장 전 수정을 모두 처음으로 돌려요.</li>
         <li><span class="k z" data-zi="award">상장 만들기</span> 새 창에서 상장·성적 발표 이미지를 만들어요. 엑셀 명단을 붙여넣으면 한꺼번에 나와요.</li>
         <li><span class="k z" data-zi="mail">메일함</span> 원장·관리자·행정·개발팀에게만 보여요. 새 창에서 <b>@zestedu.co.kr</b> 메일을 받고 보내요. 홈페이지 <b>레벨테스트 예약</b>도 여기 받은편지함에 한 통씩 들어와요. 빨간 숫자 = 안 읽은 메일 수.</li>
+        <li><span class="k z" data-zi="chart">방문 통계</span> 홈페이지 조회수 · 방문자 수 · 방문 지역을 기간별로 봐요.</li>
         <li><span class="k z" data-zi="help">사용법</span> 이 창 · <span class="k z" data-zi="home">홈으로 가기</span> 실제 홈페이지로 가요 · <span class="k z" data-zi="logout">로그아웃</span> 홈으로 가거나 로그아웃할 때 저장 안 한 수정이 있으면 한 번 더 물어요.</li>
         <li class="on-pc"><span class="k z" data-zi="pc">PC</span> <span class="k z" data-zi="phone">휴대폰</span> 미리보기를 PC 폭·휴대폰 폭으로 바꿔 봐요.</li>
         <li class="on-pc">미리보기와 수정 칸 <b>사이 손잡이</b>를 좌우로 끌면 너비가 바뀌어요. 두 번 누르면 처음 너비로 돌아가요.</li>
@@ -499,6 +521,7 @@
 
 <script src="post-boxes.js?v=20261223"></script>
 <script src="page-panel.js?v=20261223"></script>
+<script src="visit-stats.js?v=20261226"></script>
 <script>
 (function(){
   var BRANCH='main';
@@ -871,6 +894,7 @@
   //  맨 위: 저장하기 Save · 되돌리기 Undo2 · 상장 만들기 Award · 메일함 Mail · 사용법 BookOpen(매니징 「설명서」) · 홈으로 가기 House · 로그아웃 LogOut(매니징 계정 메뉴) · PC Monitor · 휴대폰 Smartphone
   //  사용법 창: 닫기 X
   var ZICON={
+    chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
     palette:'<path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.5a2 2 0 0 0-1.4 3.4A1.5 1.5 0 0 1 13 22z"/><path d="M7 12h.01M9 7.5h.01M14 6.5h.01M17.5 10h.01"/>',
     edit:'<path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
     article:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -1318,6 +1342,15 @@ box.innerHTML='<div style="font-size:13px;color:var(--muted);margin-bottom:4px">
     if(p.indexOf('data:')===0)return (title||'사진').replace(/[\\/:*?"<>|]/g,'')+(/^data:image\/png/.test(p)?'.png':'.jpg');
     return p.split('/').pop();
   }
+  var visitStats=ZestVisitStats({
+    box:$('statsBody'),
+    load:function(days){return zapi('/stats?days='+days);},
+    title:function(id){var a=articleById(id);return a&&a.title;}
+  });
+  visitStats.tabs($('statsDays'));
+  $('statsBtn').addEventListener('click',function(){$('statsModal').classList.remove('hidden');visitStats.open();});
+  $('statsX').addEventListener('click',function(){$('statsModal').classList.add('hidden');});
+  $('statsModal').addEventListener('click',function(e){if(e.target===this)this.classList.add('hidden');});
   $('helpBtn').addEventListener('click',function(){$('helpModal').classList.remove('hidden');});
   $('helpClose').addEventListener('click',function(){$('helpModal').classList.add('hidden');});
   $('helpX').addEventListener('click',function(){$('helpModal').classList.add('hidden');});
